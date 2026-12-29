@@ -1,0 +1,4 @@
+# Switch the active UFS boot LUN together with the slot
+allow hal_bootctl_default ufs_bsg_device:chr_file rw_file_perms;
+allowxperm hal_bootctl_default ufs_bsg_device:chr_file ioctl SG_IO;
+allow hal_bootctl_default self:capability sys_rawio;

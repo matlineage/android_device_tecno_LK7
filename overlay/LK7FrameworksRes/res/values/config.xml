@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Values are from the stock LK7 framework overlay. -->
+
+    <!-- Punch hole: centre (604,72), radius 36 px -->
+    <string name="config_mainBuiltInDisplayCutout" translatable="false">M -24,0 L -24,37 L 24,37 L 24,0 Z @dp</string>
+
+    <!-- Brightness -->
+    <bool name="config_automatic_brightness_available">true</bool>
+    <integer-array name="config_autoBrightnessLevels">
+        <item>6</item>
+        <item>18</item>
+        <item>34</item>
+        <item>82</item>
+        <item>128</item>
+        <item>256</item>
+        <item>384</item>
+        <item>512</item>
+        <item>768</item>
+        <item>900</item>
+        <item>1536</item>
+        <item>2000</item>
+        <item>2560</item>
+        <item>3148</item>
+        <item>4475</item>
+        <item>5632</item>
+        <item>8300</item>
+    </integer-array>
+    <array name="config_autoBrightnessDisplayValuesNits">
+        <item>5</item>
+        <item>34.654499</item>
+        <item>62.5</item>
+        <item>90.650398</item>
+        <item>97.154503</item>
+        <item>100.101601</item>
+        <item>140.530304</item>
+        <item>150.578796</item>
+        <item>161.019196</item>
+        <item>175.286804</item>
+        <item>181.302795</item>
+        <item>192.736694</item>
+        <item>243.085602</item>
+        <item>291.050507</item>
+        <item>351.914490</item>
+        <item>500</item>
+        <item>600</item>
+        <item>700</item>
+    </array>
+    <array name="config_screenBrightnessNits">
+        <item>0.58</item>
+        <item>40.810902</item>
+        <item>82.0103</item>
+        <item>123.209602</item>
+        <item>164.408905</item>
+        <item>205.6082</item>
+        <item>246.807495</item>
+        <item>288.006805</item>
+        <item>329.007111</item>
+        <item>370.405487</item>
+        <item>411.604797</item>
+        <item>452.605103</item>
+        <item>494.003387</item>
+        <item>535.202698</item>
+        <item>576.203003</item>
+        <item>617.601379</item>
+        <item>658.601685</item>
+        <item>700</item>
+    </array>
+    <integer-array name="config_screenBrightnessBacklight">
+        <item>1</item>
+        <item>15</item>
+        <item>30</item>
+        <item>45</item>
+        <item>60</item>
+        <item>75</item>
+        <item>90</item>
+        <item>105</item>
+        <item>120</item>
+        <item>135</item>
+        <item>150</item>
+        <item>165</item>
+        <item>180</item>
+        <item>195</item>
+        <item>210</item>
+        <item>225</item>
+        <item>240</item>
+        <item>255</item>
+    </integer-array>
+    <integer-array name="config_ambientThresholdLevels">
+        <item>10</item>
+        <item>100</item>
+        <item>430</item>
+        <item>2000</item>
+        <item>20000</item>
+    </integer-array>
+    <integer-array name="config_ambientBrighteningThresholds">
+        <item>9000</item>
+        <item>4000</item>
+        <item>2000</item>
+        <item>1000</item>
+        <item>800</item>
+        <item>400</item>
+    </integer-array>
+    <integer-array name="config_ambientDarkeningThresholds">
+        <item>800</item>
+        <item>800</item>
+        <item>900</item>
+        <item>700</item>
+        <item>500</item>
+        <item>300</item>
+    </integer-array>
+
+    <!-- Night display -->
+    <integer name="config_nightDisplayColorTemperatureDefault">3339</integer>
+    <string-array name="config_nightDisplayColorTemperatureCoefficients">
+        <item>0.0</item>
+        <item>0.0</item>
+        <item>1.0</item>
+        <item>-0.00000000962353339</item>
+        <item>0.000153045476</item>
+        <item>0.481122727</item>
+        <item>-0.0000000189359041</item>
+        <item>0.000302412211</item>
+        <item>-0.105642168</item>
+    </string-array>
+    <string-array name="config_nightDisplayColorTemperatureCoefficientsNative">
+        <item>0.0</item>
+        <item>0.0</item>
+        <item>1.0</item>
+        <item>-0.00000000962353339</item>
+        <item>0.000153045476</item>
+        <item>0.481122727</item>
+        <item>-0.0000000189359041</item>
+        <item>0.000302412211</item>
+        <item>-0.105642168</item>
+    </string-array>
+
+    <!-- The stock vendor overlay points this at com.transsion.aod, which is not part of Lineage -->
+    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
+</resources>

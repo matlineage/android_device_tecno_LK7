@@ -1,0 +1,17 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+soong_namespace {
+    imports: [
+        "hardware/mediatek",
+    ],
+}
+
+prebuilt_etc {
+    name: "init.lk7.rc",
+    src: "init/init.lk7.rc",
+    sub_dir: "init",
+    system_ext_specific: true,
+}

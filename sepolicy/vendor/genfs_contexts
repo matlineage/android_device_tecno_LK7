@@ -1,0 +1,3 @@
+genfscon sysfs /devices/platform/odm/odm:tc_battery/power_supply  u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/odm/odm:tc_chgtype/power_supply  u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/odm/odm:tc_gauge/power_supply    u:object_r:sysfs_batteryinfo:s0

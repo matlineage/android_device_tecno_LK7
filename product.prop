@@ -1,0 +1,29 @@
+# Bluetooth (from stock /product and /tr_product)
+bluetooth.profile.bap.broadcast.assist.enabled=true
+bluetooth.profile.bap.broadcast.source.enabled=true
+bluetooth.profile.bap.unicast.client.enabled=true
+bluetooth.profile.ccp.server.enabled=true
+bluetooth.profile.csip.set_coordinator.enabled=true
+bluetooth.profile.hap.client.enabled=true
+bluetooth.profile.mcp.server.enabled=true
+bluetooth.profile.vcp.controller.enabled=true
+
+# Codec2 / vold behaviour the Lineage GSI uses on this vendor image
+debug.codec2.bqpool_dealloc_after_stop=1
+ro.crypto.metadata_init_delete_all_keys.enabled=false
+
+# RKP
+remote_provisioning.hostname=remoteprovisioning.googleapis.com
+
+# Vendor identity. Stock reads these from the tr_manifest partition, which does
+# not survive a Lineage OTA; without them vendor reports itself as "tssi".
+ro.product.odm.brand=TECNO
+ro.product.odm.device=TECNO-LK7
+ro.product.odm.manufacturer=TECNO
+ro.product.odm.model=TECNO LK7
+ro.product.odm.name=LK7-OP
+ro.product.vendor.brand=TECNO
+ro.product.vendor.device=TECNO-LK7
+ro.product.vendor.manufacturer=TECNO
+ro.product.vendor.model=TECNO LK7
+ro.product.vendor.name=LK7-OP

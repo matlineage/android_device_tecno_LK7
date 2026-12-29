@@ -1,0 +1,5 @@
+on init
+    # The stock /vendor/etc/fstab.mt6878 bind-mounts /mnt/vendor/tr_manifest with
+    # the "wait" flag. Once the tr_manifest partition is gone (after an OTA) init
+    # would sit in mount_all for 20 seconds unless the directory exists.
+    mkdir /mnt/vendor/tr_manifest 0755 root root

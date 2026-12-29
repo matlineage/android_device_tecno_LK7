@@ -1,0 +1,145 @@
+# LineageOS 24.0 for the Tecno Pova 8 Pro (LK7)
+
+| | |
+|---|---|
+| SoC | MediaTek MT6878 (64-bit only) |
+| Codename | `LK7` (stock: `TECNO-LK7`, product `LK7-OP`) |
+| Display | 1208x2644, 520 dpi, up to 144 Hz |
+| Stock base | `LK7-16.3.0.165SP09(OP006PF001AZ)`, vendor is Android 14 (API 34) |
+| Kernel | stock GKI `6.1.157-android14-11` |
+
+**Status: never built, never booted.** Written from the stock images and a phone
+running the Lineage 24.0 GSI. That GSI boots on this vendor and kernel with
+SELinux enforcing, which is why the port targets 24.0 and not 23.2.
+
+## How it works
+
+There is no kernel source, so only the Android side is built:
+
+| From source | Stock, via `extract-blobs.py` |
+|---|---|
+| system, system_ext, product | boot (kernel), dtbo |
+| init_boot | vendor, odm |
+| vendor_boot (recovery, first stage fstab) | vendor_dlkm, odm_dlkm, system_dlkm |
+| vbmeta, vbmeta_system, vbmeta_vendor | dtb and 246 kernel modules inside vendor_boot |
+
+Things that follow from that:
+
+- Anything `device.mk` installs to vendor or odm is dropped without an error. Use
+  product or system_ext.
+- `sepolicy/vendor` only affects recovery.
+- The Transsion `tr_*` partitions are not used. Soong refuses unknown partitions
+  in super, so they cannot be added to `BOARD_MAIN_PARTITION_LIST`.
+
+## Build
+
+1. Sync LineageOS 24.0 with `local_manifests/lk7.xml` in `.repo/local_manifests/`
+   (put your GitHub user in it first).
+
+       repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs
+       repo sync
+
+2. Get the stock images into `vendor/tecno/LK7`. Without arguments the script asks
+   where to take them from.
+
+       cd device/tecno/LK7
+       ./extract-blobs.py                            # asks
+       ./extract-blobs.py --images ~/lk7_dump --slot b
+       ./extract-blobs.py --adb                      # rooted phone, read-only
+
+   All images should be reported as `known`. The dump has two different firmware
+   versions; **use slot b**. adb mode takes about 5 minutes. After Lineage's
+   vendor_boot is flashed, use the dump instead of adb.
+
+   The result is about 2.3 GB with files over GitHub's 100 MB limit, and it is
+   proprietary. Generate it on the build host, do not push it.
+
+3. Build.
+
+       source build/envsetup.sh
+       breakfast LK7
+       mka bacon
+
+## Flash
+
+This wipes the phone. It needs an unlocked bootloader and `fastboot`.
+
+Read first:
+
+- Keep the full dump somewhere safe. It is the way back.
+- **There is no working second slot.** Slot a is marked unbootable and has older
+  firmware (modem, tee, lk). Install to slot b.
+- Do not use `adb sideload` for the first install: it writes to slot a.
+- super is full. The leftover `*-cow` partitions and the big `tr_*` ones must go
+  before Lineage fits.
+
+`vendor`, `odm`, the `*_dlkm` partitions, `boot` and `dtbo` are already on the
+phone if it runs the firmware above, so they are not flashed here.
+
+    cd out/target/product/LK7
+
+    # bootloader fastboot
+    adb reboot bootloader
+    fastboot getvar current-slot                  # must say b
+    fastboot flash init_boot_b init_boot.img
+    fastboot flash vendor_boot_b vendor_boot.img
+    fastboot flash vbmeta_b vbmeta.img
+    fastboot flash vbmeta_system_b vbmeta_system.img
+    fastboot flash vbmeta_vendor_b vbmeta_vendor.img
+    fastboot reboot fastboot
+
+    # fastbootd, now running from Lineage recovery
+    for p in system system_ext product vendor odm odm_dlkm system_dlkm; do
+        fastboot delete-logical-partition ${p}_b-cow
+    done
+    for p in tr_product tr_region tr_preload tr_carrier tr_company tr_overlayfs tr_misc; do
+        fastboot delete-logical-partition ${p}_b
+    done
+    fastboot flash system_b system.img
+    fastboot flash system_ext_b system_ext.img
+    fastboot flash product_b product.img
+    fastboot reboot recovery
+
+    # Lineage recovery: Factory reset > Format data, then reboot
+
+If fastbootd does not come up after `fastboot reboot fastboot`, the new
+vendor_boot is the suspect: go back to the bootloader and flash
+`vendor/tecno/LK7/stock/vendor_boot.img` and `stock/init_boot.img`. Stock fastbootd
+can do the rest, and the system partitions can be tried with the stock ramdisks.
+`tr_manifest_b` has to stay in that case, the stock fstab cannot boot without it.
+
+### Back to stock
+
+From the bootloader, with the files of the original dump:
+
+    for p in boot init_boot vendor_boot dtbo vbmeta vbmeta_system vbmeta_vendor; do
+        fastboot flash ${p}_b ${p}_b.img
+    done
+    fastboot flash super super.img      # 15 GB, takes a while; untested on this phone
+    fastboot -w
+
+### OTA updates
+
+`mka bacon` makes an OTA zip, but installing it switches to slot a. Before the
+first OTA, slot a needs the same firmware as slot b (`lk`, `tee`, `modem`, `scp`,
+`sspm`, `gz`, `spmfw`, `mcupm`, `dpm`, `vcp`, `gpueb`, `ccu`, `apusys`, `pi_img`,
+`mcf_ota`, `connsys_*`, `logo`, `tkv`, `pvmfw`). Not tested; get slot b working first.
+
+## Expected gaps
+
+- **Fingerprint.** The stock HAL does not report an under-display sensor and ignores
+  the standard calls, so the framework needs a patch.
+- **VoLTE, VoWiFi.** MediaTek's IMS app and framework live in stock system_ext and
+  are not included.
+- **LED matrix, Transsion camera and audio extras.** The HALs are in vendor, but
+  nothing in Lineage uses them.
+- **Always-on display.** Stock uses its own app; the overlay points doze back at
+  SystemUI, untested.
+- Builds are signed with the public test keys, with verified boot disabled.
+
+## If it does not boot
+
+- `adb logcat` works early on userdebug builds. For a bootloop, check
+  `/sys/fs/pstore` from recovery.
+- Bootloader logo only: suspect vendor_boot or init_boot.
+- Lineage animation forever: suspect system or HAL problems, get a logcat.
