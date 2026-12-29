@@ -1,0 +1,365 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LK7 <lk7@localhost>
+Date: Wed, 30 Dec 2026 02:12:04 +0700
+Subject: [PATCH] biometrics: Support Transsion optical under-display sensors
+
+The fingerprint HAL of MediaTek based Tecno, Infinix and itel phones reports
+an unknown sensor type without a location and ignores the standard UDFPS
+callbacks. Fill in the properties from config_udfps_sensor_props, and drive
+the HAL, the touchscreen and the panel the way the stock framework does.
+
+Nothing changes unless the HAL has the Transsion extension and
+config_udfps_sensor_props is set.
+---
+ .../biometrics/sensors/SensorOverlays.java    |   4 +
+ .../sensors/fingerprint/TranUdfps.java        | 275 ++++++++++++++++++
+ .../fingerprint/aidl/FingerprintProvider.java |   4 +
+ 3 files changed, 283 insertions(+)
+ create mode 100644 services/core/java/com/android/server/biometrics/sensors/fingerprint/TranUdfps.java
+
+diff --git a/services/core/java/com/android/server/biometrics/sensors/SensorOverlays.java b/services/core/java/com/android/server/biometrics/sensors/SensorOverlays.java
+index f5a2f34..0943baa 100644
+--- a/services/core/java/com/android/server/biometrics/sensors/SensorOverlays.java
++++ b/services/core/java/com/android/server/biometrics/sensors/SensorOverlays.java
+@@ -25,6 +25,8 @@ import android.hardware.fingerprint.IUdfpsOverlayControllerCallback;
+ import android.os.RemoteException;
+ import android.util.Slog;
+ 
++import com.android.server.biometrics.sensors.fingerprint.TranUdfps;
++
+ import java.util.Optional;
+ import java.util.function.Consumer;
+ 
+@@ -70,6 +72,7 @@ public final class SensorOverlays {
+                         }
+                     };
+ 
++            TranUdfps.onOverlayShown(reason);
+             try {
+                 mUdfpsOverlayController.get().showUdfpsOverlay(
+                         client.getRequestId(), sensorId, reason, callback);
+@@ -91,6 +94,7 @@ public final class SensorOverlays {
+             } catch (RemoteException e) {
+                 Slog.e(TAG, "Remote exception when hiding the UDFPS overlay", e);
+             }
++            TranUdfps.onOverlayHidden();
+         }
+     }
+ 
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/TranUdfps.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/TranUdfps.java
+new file mode 100644
+index 0000000..4da70d3
+--- /dev/null
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/TranUdfps.java
+@@ -0,0 +1,275 @@
++/*
++ * SPDX-FileCopyrightText: The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.server.biometrics.sensors.fingerprint;
++
++import android.annotation.NonNull;
++import android.annotation.Nullable;
++import android.content.Context;
++import android.graphics.BLASTBufferQueue;
++import android.graphics.Canvas;
++import android.graphics.Color;
++import android.graphics.PixelFormat;
++import android.hardware.biometrics.BiometricRequestConstants;
++import android.hardware.biometrics.fingerprint.FingerprintSensorType;
++import android.hardware.biometrics.fingerprint.IFingerprint;
++import android.hardware.biometrics.fingerprint.SensorLocation;
++import android.hardware.biometrics.fingerprint.SensorProps;
++import android.hardware.display.DisplayManager;
++import android.os.Handler;
++import android.os.IBinder;
++import android.os.Parcel;
++import android.os.Process;
++import android.os.RemoteException;
++import android.os.ServiceManager;
++import android.util.Slog;
++import android.view.Display;
++import android.view.DisplayInfo;
++import android.view.Surface;
++import android.view.SurfaceControl;
++
++import com.android.server.ServiceThread;
++
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++
++/**
++ * Support for the optical under-display sensors of Transsion (Tecno, Infinix, itel) phones with a
++ * MediaTek SoC.
++ *
++ * Their HAL does not say that the sensor is under the display and does nothing in onPointerDown and
++ * onUiReady. It waits for a key event of the touchscreen and for the panel to report that it lit up
++ * the sensor area instead. For that to happen the framework has to:
++ *  - tell the HAL, through a vendor extension, that the fingerprint UI is visible,
++ *  - turn on finger detection in the touchscreen driver,
++ *  - show a layer whose buffer has a name the MediaTek composer looks for while a finger is down.
++ *
++ * Only active if the HAL has that extension, reports an unknown sensor type and
++ * config_udfps_sensor_props is set. Everything here is a no-op otherwise.
++ */
++public final class TranUdfps {
++    private static final String TAG = "TranUdfps";
++
++    private static final String EXTENSION_DESCRIPTOR =
++            "android.hardware.biometrics.extension.fingerprint.IExSession";
++    private static final int TRANSACTION_SEND_COMMAND = IBinder.FIRST_CALL_TRANSACTION;
++    private static final int COMMAND_UI_VISIBLE = 10;
++
++    private static final String TOUCH_NODE = "/proc/fingerprint_status";
++    private static final String TOUCH_OFF = "0";
++    private static final String TOUCH_KEYGUARD = "1";
++    private static final String TOUCH_OTHER = "2";
++
++    // The composer compares the start of the buffer name, which comes from the buffer queue
++    private static final String HBM_LAYER_NAME = "OnScreenFingerprintDimLayer";
++    private static final int HBM_LAYER_Z = 2008;
++    // The panel lights up the sensor area by itself, the layer only has to be composed
++    private static final float HBM_LAYER_ALPHA = 0.001f;
++    // Never leave the panel in high brightness mode if a pointer up event gets lost
++    private static final long HBM_TIMEOUT_MS = 10_000;
++
++    @Nullable private static volatile TranUdfps sInstance;
++
++    @NonNull private final String mServiceName;
++    @NonNull private final DisplayManager mDisplayManager;
++    @NonNull private final Handler mHandler;
++    @NonNull private final Runnable mHideHbmLayer = this::hideHbmLayer;
++
++    // Only accessed on mHandler
++    @Nullable private IBinder mExtension;
++    @Nullable private SurfaceControl mSurfaceControl;
++    @Nullable private BLASTBufferQueue mBufferQueue;
++    @Nullable private Surface mSurface;
++
++    private TranUdfps(@NonNull Context context, @NonNull String serviceName) {
++        mServiceName = serviceName;
++        mDisplayManager = context.getSystemService(DisplayManager.class);
++        final ServiceThread thread = new ServiceThread(TAG, Process.THREAD_PRIORITY_DISPLAY,
++                true /* allowIo */);
++        thread.start();
++        mHandler = new Handler(thread.getLooper());
++    }
++
++    /** Corrects the properties reported by the HAL if it is one of those described above. */
++    public static void init(@NonNull Context context, @NonNull String halInstanceName,
++            @NonNull SensorProps[] props) {
++        if (props.length != 1 || props[0].sensorType != FingerprintSensorType.UNKNOWN) {
++            return;
++        }
++        final int[] location = context.getResources().getIntArray(
++                com.android.internal.R.array.config_udfps_sensor_props);
++        if (location == null || location.length < 3) {
++            return;
++        }
++        final String serviceName = IFingerprint.DESCRIPTOR + "/" + halInstanceName;
++        if (getExtension(serviceName) == null) {
++            return;
++        }
++
++        final SensorLocation sensorLocation = new SensorLocation();
++        sensorLocation.display = "";
++        sensorLocation.sensorLocationX = location[0];
++        sensorLocation.sensorLocationY = location[1];
++        sensorLocation.sensorRadius = location[2];
++        props[0].sensorType = FingerprintSensorType.UNDER_DISPLAY_OPTICAL;
++        props[0].sensorLocations = new SensorLocation[] {sensorLocation};
++        sInstance = new TranUdfps(context, serviceName);
++        Slog.i(TAG, "Using under-display sensor at " + location[0] + "," + location[1]
++                + " radius " + location[2]);
++    }
++
++    /** The fingerprint UI is about to be shown. */
++    public static void onOverlayShown(@BiometricRequestConstants.RequestReason int reason) {
++        final TranUdfps instance = sInstance;
++        if (instance != null) {
++            instance.mHandler.post(() -> {
++                instance.writeTouchNode(reason == BiometricRequestConstants.REASON_AUTH_KEYGUARD
++                        ? TOUCH_KEYGUARD : TOUCH_OTHER);
++                instance.sendCommand(COMMAND_UI_VISIBLE, 1);
++            });
++        }
++    }
++
++    /** The fingerprint UI is gone. */
++    public static void onOverlayHidden() {
++        final TranUdfps instance = sInstance;
++        if (instance != null) {
++            instance.mHandler.post(() -> {
++                instance.hideHbmLayer();
++                instance.sendCommand(COMMAND_UI_VISIBLE, 0);
++                instance.writeTouchNode(TOUCH_OFF);
++            });
++        }
++    }
++
++    /** A finger was placed on the sensor. */
++    public static void onPointerDown() {
++        final TranUdfps instance = sInstance;
++        if (instance != null) {
++            instance.mHandler.post(instance::showHbmLayer);
++        }
++    }
++
++    /** The finger was lifted. */
++    public static void onPointerUp() {
++        final TranUdfps instance = sInstance;
++        if (instance != null) {
++            instance.mHandler.post(instance.mHideHbmLayer);
++        }
++    }
++
++    @Nullable
++    private static IBinder getExtension(@NonNull String serviceName) {
++        try {
++            final IBinder service = ServiceManager.checkService(serviceName);
++            final IBinder extension = service != null ? service.getExtension() : null;
++            if (extension != null
++                    && EXTENSION_DESCRIPTOR.equals(extension.getInterfaceDescriptor())) {
++                return extension;
++            }
++        } catch (RemoteException e) {
++            Slog.e(TAG, "Unable to get the HAL extension", e);
++        }
++        return null;
++    }
++
++    private void sendCommand(int command, int argument) {
++        if (mExtension == null || !mExtension.isBinderAlive()) {
++            mExtension = getExtension(mServiceName);
++        }
++        if (mExtension == null) {
++            Slog.w(TAG, "HAL extension is not available");
++            return;
++        }
++        // void sendcommand(int, int)
++        final Parcel data = Parcel.obtain(mExtension);
++        final Parcel reply = Parcel.obtain();
++        try {
++            data.writeInterfaceToken(EXTENSION_DESCRIPTOR);
++            data.writeInt(command);
++            data.writeInt(argument);
++            mExtension.transact(TRANSACTION_SEND_COMMAND, data, reply, 0 /* flags */);
++            reply.readException();
++        } catch (RemoteException | RuntimeException e) {
++            Slog.e(TAG, "Command " + command + " failed", e);
++            mExtension = null;
++        } finally {
++            reply.recycle();
++            data.recycle();
++        }
++    }
++
++    private void writeTouchNode(@NonNull String value) {
++        try (FileOutputStream out = new FileOutputStream(TOUCH_NODE)) {
++            out.write(value.getBytes(StandardCharsets.US_ASCII));
++        } catch (IOException e) {
++            Slog.e(TAG, "Unable to write " + TOUCH_NODE, e);
++        }
++    }
++
++    private void showHbmLayer() {
++        mHandler.removeCallbacks(mHideHbmLayer);
++        mHandler.postDelayed(mHideHbmLayer, HBM_TIMEOUT_MS);
++        if (mSurfaceControl != null) {
++            return;
++        }
++        final Display display = mDisplayManager.getDisplay(Display.DEFAULT_DISPLAY);
++        final DisplayInfo info = new DisplayInfo();
++        if (display == null || !display.getDisplayInfo(info)) {
++            Slog.e(TAG, "No display");
++            return;
++        }
++
++        try {
++            mSurfaceControl = new SurfaceControl.Builder()
++                    .setName(HBM_LAYER_NAME)
++                    .setCallsite(TAG)
++                    .setBLASTLayer()
++                    .setFormat(PixelFormat.RGBA_8888)
++                    .setFlags(SurfaceControl.SKIP_SCREENSHOT, SurfaceControl.SKIP_SCREENSHOT)
++                    .setHidden(true)
++                    .build();
++            mBufferQueue = new BLASTBufferQueue(HBM_LAYER_NAME, true /* updateDestinationFrame */);
++            mBufferQueue.update(mSurfaceControl, info.logicalWidth, info.logicalHeight,
++                    PixelFormat.RGBA_8888);
++            mSurface = mBufferQueue.createSurface();
++
++            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
++                t.setPosition(mSurfaceControl, 0, 0)
++                        .setLayer(mSurfaceControl, HBM_LAYER_Z)
++                        .setAlpha(mSurfaceControl, HBM_LAYER_ALPHA)
++                        .show(mSurfaceControl)
++                        .apply();
++            }
++
++            final Canvas canvas = mSurface.lockCanvas(null);
++            canvas.drawColor(Color.BLACK);
++            mSurface.unlockCanvasAndPost(canvas);
++        } catch (RuntimeException e) {
++            // Includes Surface.OutOfResourcesException
++            Slog.e(TAG, "Unable to show the HBM layer", e);
++            hideHbmLayer();
++        }
++    }
++
++    private void hideHbmLayer() {
++        mHandler.removeCallbacks(mHideHbmLayer);
++        if (mSurfaceControl != null) {
++            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
++                t.remove(mSurfaceControl).apply();
++            }
++            mSurfaceControl = null;
++        }
++        if (mSurface != null) {
++            mSurface.release();
++            mSurface = null;
++        }
++        if (mBufferQueue != null) {
++            mBufferQueue.destroy();
++            mBufferQueue = null;
++        }
++    }
++}
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintProvider.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintProvider.java
+index bc8d477..a0996c6 100644
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintProvider.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintProvider.java
+@@ -83,6 +83,7 @@ import com.android.server.biometrics.sensors.SensorList;
+ import com.android.server.biometrics.sensors.fingerprint.GestureAvailabilityDispatcher;
+ import com.android.server.biometrics.sensors.fingerprint.PowerPressHandler;
+ import com.android.server.biometrics.sensors.fingerprint.ServiceProvider;
++import com.android.server.biometrics.sensors.fingerprint.TranUdfps;
+ import com.android.server.biometrics.sensors.fingerprint.Udfps;
+ import com.android.server.biometrics.sensors.fingerprint.hidl.HidlToAidlSensorAdapter;
+ 
+@@ -245,6 +246,7 @@ public class FingerprintProvider implements IBinder.DeathRecipient, ServiceProvi
+             }
+         } else {
+             Slog.d(getTag(), "Adding AIDL configs");
++            TranUdfps.init(mContext, mHalInstanceName, props);
+             final List<SensorLocationInternal> workaroundLocations =
+                     getWorkaroundSensorProps(mContext);
+             for (SensorProps prop : props) {
+@@ -772,6 +774,7 @@ public class FingerprintProvider implements IBinder.DeathRecipient, ServiceProvi
+                         Slog.e(getTag(), "onPointerDown received during client: " + client);
+                         return;
+                     }
++                    TranUdfps.onPointerDown();
+                     ((Udfps) client).onPointerDown(pc);
+                 });
+     }
+@@ -787,6 +790,7 @@ public class FingerprintProvider implements IBinder.DeathRecipient, ServiceProvi
+                         Slog.e(getTag(), "onPointerUp received during client: " + client);
+                         return;
+                     }
++                    TranUdfps.onPointerUp();
+                     ((Udfps) client).onPointerUp(pc);
+                 });
+     }

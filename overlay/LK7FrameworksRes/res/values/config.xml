@@ -9,6 +9,14 @@
     <!-- Punch hole: centre (604,72), radius 36 px -->
     <string name="config_mainBuiltInDisplayCutout" translatable="false">M -24,0 L -24,37 L 24,37 L 24,0 Z @dp</string>
 
+    <!-- Under-display fingerprint sensor: centre x, centre y, radius in px. Only used
+         with patches/fingerprint, the stock HAL does not report it. -->
+    <integer-array name="config_udfps_sensor_props" translatable="false">
+        <item>604</item>
+        <item>2398</item>
+        <item>91</item>
+    </integer-array>
+
     <!-- Brightness -->
     <bool name="config_automatic_brightness_available">true</bool>
     <integer-array name="config_autoBrightnessLevels">

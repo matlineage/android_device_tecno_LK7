@@ -125,10 +125,36 @@ first OTA, slot a needs the same firmware as slot b (`lk`, `tee`, `modem`, `scp`
 `sspm`, `gz`, `spmfw`, `mcupm`, `dpm`, `vcp`, `gpueb`, `ccu`, `apusys`, `pi_img`,
 `mcf_ota`, `connsys_*`, `logo`, `tkv`, `pvmfw`). Not tested; get slot b working first.
 
+## After the first boot
+
+Fingerprint support is written from the stock code and has never run. Get a build to
+boot without it first.
+
+`patches/apply.sh` changes other projects in the source tree. Run it again after a
+`repo sync`; it skips what is already applied and stops if a patch no longer fits.
+
+### Fingerprint
+
+    device/tecno/LK7/patches/apply.sh fingerprint
+
+Then rebuild. The patch changes only `frameworks/base`, and does nothing on phones
+without the Transsion fingerprint HAL. The stock HAL claims an unknown sensor type and
+ignores Android's under-display calls, so the patch (`TranUdfps.java`):
+
+- takes the sensor position from `config_udfps_sensor_props` in the overlay
+  (centre 604,2398, radius 91 px),
+- tells the HAL when the fingerprint UI is visible (`IExSession.sendcommand(10, 1|0)`),
+- turns finger detection in the touch driver on and off (`/proc/fingerprint_status`),
+- shows a layer called `OnScreenFingerprintDimLayer` while a finger is down. MediaTek's
+  composer lights up the panel when it sees that name.
+
+To check it: `adb logcat -s TranUdfps` should print `Using under-display sensor` at
+boot. If the icon shows but nothing is read, look for `fingerprint` and `hwcomposer`
+messages while pressing. Unlocking with the screen off is not enabled.
+
 ## Expected gaps
 
-- **Fingerprint.** The stock HAL does not report an under-display sensor and ignores
-  the standard calls, so the framework needs a patch.
+- **Fingerprint** needs extra steps, see above.
 - **VoLTE, VoWiFi.** MediaTek's IMS app and framework live in stock system_ext and
   are not included.
 - **LED matrix, Transsion camera and audio extras.** The HALs are in vendor, but
