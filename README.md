@@ -39,8 +39,12 @@ Things that follow from that:
        repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs
        repo sync
 
-2. Get the stock images into `vendor/tecno/LK7`. Without arguments the script asks
-   where to take them from.
+2. Apply the source patches for VoLTE. Run this again after every `repo sync`.
+
+       device/tecno/LK7/patches/apply.sh ims
+
+3. Get the stock images into `vendor/tecno/LK7`. Without arguments the script asks
+   where to take them from. It needs `erofs-utils` 1.5 or newer.
 
        cd device/tecno/LK7
        ./extract-blobs.py                            # asks
@@ -48,17 +52,21 @@ Things that follow from that:
        ./extract-blobs.py --adb                      # rooted phone, read-only
 
    All images should be reported as `known`. The dump has two different firmware
-   versions; **use slot b**. adb mode takes about 5 minutes. After Lineage's
+   versions; **use slot b**. adb mode takes about 10 minutes. After Lineage's
    vendor_boot is flashed, use the dump instead of adb.
 
    The result is about 2.3 GB with files over GitHub's 100 MB limit, and it is
    proprietary. Generate it on the build host, do not push it.
 
-3. Build.
+4. Build.
 
        source build/envsetup.sh
        breakfast LK7
        mka bacon
+
+VoLTE and VoWiFi are included by default and have never run. For the very first build
+it is safer to leave them out: `export LK7_WITH_IMS=false` before `breakfast`. Step 2 is
+not needed then, and `extract-blobs.py --no-ims` works without `erofs-utils`.
 
 ## Flash
 
@@ -127,7 +135,7 @@ first OTA, slot a needs the same firmware as slot b (`lk`, `tee`, `modem`, `scp`
 
 ## After the first boot
 
-Both features below are written from the stock code and have never run. Get a build
+Fingerprint and VoLTE are written from the stock code and have never run. Get a build
 to boot without them, then add one at a time.
 
 `patches/apply.sh` changes other projects in the source tree. Run it again after a
@@ -154,16 +162,15 @@ messages while pressing. Unlocking with the screen off is not enabled.
 
 ### VoLTE and VoWiFi
 
-    device/tecno/LK7/patches/apply.sh ims
-    device/tecno/LK7/extract-blobs.py --ims ...   # needs erofs-utils 1.5 or newer
-    export LK7_WITH_IMS=true                      # for every build with IMS
+On by default. If you left them out of the first build, run steps 2 and 3 above in
+full, `unset LK7_WITH_IMS`, and run `breakfast LK7` again before rebuilding.
 
-Then run `breakfast LK7` again and rebuild. `--ims` collects everything again plus
-MediaTek's IMS apps and jars from the stock system_ext; adb mode can only do that while
-the phone still has the stock system_ext. Everything else is in `ims/`.
+`extract-blobs.py` takes MediaTek's IMS apps and jars from the stock system_ext; adb mode
+can only do that while the phone still has the stock system_ext. Everything else is in
+`ims/`.
 
-- The switch adds jars to the boot class path. If a build with it does not boot,
-  rebuild without it.
+- This adds jars to the boot class path. If a build does not boot, try one with
+  `LK7_WITH_IMS=false`.
 - Lineage only offers VoLTE for carriers it knows. To test with another one:
   `adb root; adb shell setprop persist.dbg.volte_avail_ovr 1` (`wfc_avail_ovr` for Wi-Fi
   calling), then reboot.
@@ -173,7 +180,7 @@ the phone still has the stock system_ext. Everything else is in `ims/`.
 
 ## Expected gaps
 
-- **Fingerprint** and **VoLTE/VoWiFi** need extra steps, see above.
+- **Fingerprint** needs extra steps, see above.
 - **LED matrix, Transsion camera and audio extras.** The HALs are in vendor, but
   nothing in Lineage uses them.
 - **Always-on display.** Stock uses its own app; the overlay points doze back at

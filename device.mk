@@ -42,7 +42,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
 # Enable project quotas and casefolding for emulated storage without sdcardfs
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
-# IMS (VoLTE, VoWiFi), off by default, see README.md
+# IMS (VoLTE, VoWiFi), see README.md. LK7_WITH_IMS=false in the environment
+# builds without it.
+LK7_WITH_IMS ?= true
 ifeq ($(LK7_WITH_IMS),true)
 $(call inherit-product, $(LOCAL_PATH)/ims/ims.mk)
 endif

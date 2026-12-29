@@ -14,8 +14,8 @@ Two sources are supported:
 
 The phone is only ever read from. Nothing is written to it, and it is not
 rebooted. Only python3 is needed (and adb for the adb source); "lz4" is used
-when it is installed because it is faster than the built-in decoder. --ims also
-needs fsck.erofs from erofs-utils 1.5 or newer.
+when it is installed because it is faster than the built-in decoder. fsck.erofs
+from erofs-utils 1.5 or newer is needed too, except with --no-ims.
 """
 
 import argparse
@@ -42,7 +42,7 @@ LOGICAL = ["vendor", "odm", "vendor_dlkm", "odm_dlkm", "system_dlkm"]
 # Not used by the build, handy to go back to stock
 RESTORE = ["init_boot", "vbmeta", "vbmeta_system", "vbmeta_vendor"]
 
-# Only with --ims: VoLTE and VoWiFi, taken out of the stock system_ext
+# VoLTE and VoWiFi (not with --no-ims), taken out of the stock system_ext
 IMS_IMAGE = "system_ext"
 IMS_BOOT_JARS = ["mediatek-ims-base", "mediatek-telephony-base"]
 IMS_JARS = IMS_BOOT_JARS + ["mediatek-ims-extension-plugin"]
@@ -471,10 +471,10 @@ def check_image(name, path):
 
 def check_ims_tool():
     if not shutil.which("fsck.erofs"):
-        raise Error("--ims needs fsck.erofs, install erofs-utils")
+        raise Error("fsck.erofs is missing, install erofs-utils (or use --no-ims)")
     usage = subprocess.run(["fsck.erofs", "--help"], capture_output=True, text=True)
     if "--extract" not in usage.stdout + usage.stderr:
-        raise Error("--ims needs erofs-utils 1.5 or newer")
+        raise Error("erofs-utils 1.5 or newer is needed (or use --no-ims)")
 
 
 def extract_ims(image, work):
@@ -491,7 +491,8 @@ def extract_ims(image, work):
     for name in IMS_FILES:
         source = unpacked / name
         if not source.is_file():
-            raise Error(f"{IMS_IMAGE} has no {name}, is this the stock image?")
+            raise Error(f"{IMS_IMAGE} has no {name}, is this the stock image? "
+                "Use --no-ims to go without VoLTE.")
         with zipfile.ZipFile(source) as archive:
             if archive.testzip() or "classes.dex" not in archive.namelist():
                 raise Error(f"{IMS_IMAGE}/{name} is damaged")
@@ -716,8 +717,8 @@ def main():
         help="do not keep stock vendor_boot, init_boot and vbmeta images",
     )
     parser.add_argument(
-        "--ims", action="store_true",
-        help="also collect the VoLTE/VoWiFi files, for builds with LK7_WITH_IMS=true",
+        "--no-ims", action="store_true",
+        help="skip the VoLTE/VoWiFi files, for builds with LK7_WITH_IMS=false",
     )
     args = parser.parse_args()
 
@@ -729,7 +730,7 @@ def main():
         )
     output = output.expanduser().absolute()
     check_output(output)
-    if args.ims:
+    if not args.no_ims:
         check_ims_tool()
 
     use_adb, images = args.adb, args.images
@@ -743,7 +744,7 @@ def main():
 
     info(f"Source: {source.description}")
     info(f"Output: {output}")
-    unknown = extract(source, output, not args.no_restore, args.ims)
+    unknown = extract(source, output, not args.no_restore, not args.no_ims)
     if unknown:
         warn(
             "these images are not from the firmware this tree was written for: "

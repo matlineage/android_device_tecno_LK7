@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# VoLTE and VoWiFi with MediaTek's IMS apps from stock system_ext. Only used
-# with LK7_WITH_IMS=true, see README.md.
+# VoLTE and VoWiFi with MediaTek's IMS apps from stock system_ext. Not used
+# with LK7_WITH_IMS=false, see README.md.
 
 ifeq ($(wildcard vendor/tecno/LK7/ims/ims-vendor.mk),)
-$(error LK7_WITH_IMS needs the stock IMS files, run extract-blobs.py with --ims)
+$(error The stock IMS files are missing, run extract-blobs.py without --no-ims or build with LK7_WITH_IMS=false)
 endif
 
 # Classes the apps expect from MediaTek's framework
