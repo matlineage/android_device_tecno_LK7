@@ -12,9 +12,13 @@
     <string name="matrix_calls">Incoming calls</string>
     <string name="matrix_charging">Charging</string>
     <string name="matrix_charging_summary">Show the battery level when a charger is connected</string>
+    <string name="matrix_apps">Animations from apps</string>
+    <string name="matrix_apps_summary">Apps need your permission to use the lights</string>
     <string name="matrix_night">Off at night</string>
     <string name="matrix_night_summary">Stay dark between 22:00 and 07:00</string>
     <string name="matrix_brightness">Brightness</string>
     <string name="matrix_test">Test</string>
     <string name="matrix_test_summary">Play the notification animation</string>
+    <string name="permission_draw">draw on the LED matrix</string>
+    <string name="permission_draw_description">Allows the app to show its own animations on the lights on the back of the phone</string>
 </resources>

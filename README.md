@@ -189,7 +189,10 @@ It plays the stock animations for notifications, incoming calls and the battery 
 when a charger is connected. It needs the stock vendor and odm images, which hold the
 HAL and the animations. To see what it does: `adb logcat -s LK7Matrix`.
 
-Music, games, the camera countdown and custom animations are not supported.
+Other apps can draw their own live animations with the user's permission.
+[docs/LED_MATRIX.md](docs/LED_MATRIX.md) explains how, and how the matrix works.
+
+The stock animations for music, games and the camera countdown are not used.
 
 ## Expected gaps
 

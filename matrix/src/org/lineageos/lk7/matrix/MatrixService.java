@@ -24,9 +24,6 @@ import android.util.Log;
 public class MatrixService extends Service {
     private static final String TAG = "LK7Matrix";
 
-    // The stock notification animations take up to 4 seconds
-    private static final long MIN_NOTIFICATION_INTERVAL_MS = 4000;
-
     private final NotificationWatcher mNotifications =
             new NotificationWatcher(this::onNotificationEffect);
     private final BroadcastReceiver mReceiver = new BroadcastReceiver() {
@@ -40,10 +37,10 @@ public class MatrixService extends Service {
         }
     };
 
-    private Matrix mMatrix;
+    private final Matrix mMatrix = Matrix.get();
     private boolean mRinging;
     private boolean mWatching;
-    private long mLastNotification = -MIN_NOTIFICATION_INTERVAL_MS;
+    private long mLastNotification = -Matrix.EFFECT_DURATION_MS;
 
     /** Starts or stops the service to match the main switch. */
     static void update(Context context) {
@@ -58,7 +55,6 @@ public class MatrixService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        mMatrix = new Matrix();
 
         final IntentFilter filter = new IntentFilter();
         filter.addAction(TelephonyManager.ACTION_PHONE_STATE_CHANGED);
@@ -90,7 +86,6 @@ public class MatrixService extends Service {
         }
         unregisterReceiver(mReceiver);
         mMatrix.stop();
-        mMatrix.close();
         super.onDestroy();
     }
 
@@ -101,7 +96,7 @@ public class MatrixService extends Service {
 
     private void onNotificationEffect(int effect) {
         final long now = SystemClock.elapsedRealtime();
-        if (mRinging || now - mLastNotification < MIN_NOTIFICATION_INTERVAL_MS
+        if (mRinging || now - mLastNotification < Matrix.EFFECT_DURATION_MS
                 || !Prefs.isAllowed(this, Prefs.NOTIFICATIONS)) {
             return;
         }

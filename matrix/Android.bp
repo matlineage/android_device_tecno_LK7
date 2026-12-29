@@ -10,9 +10,13 @@ android_app {
     srcs: [
         "src/**/*.java",
         "aidl/**/*.aidl",
+        "api/**/*.aidl",
     ],
     aidl: {
-        local_include_dirs: ["aidl"],
+        local_include_dirs: [
+            "aidl",
+            "api",
+        ],
     },
 
     certificate: "platform",

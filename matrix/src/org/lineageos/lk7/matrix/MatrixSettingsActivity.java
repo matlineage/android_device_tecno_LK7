@@ -24,8 +24,6 @@ public class MatrixSettingsActivity extends CollapsingToolbarBaseActivity {
     }
 
     public static class SettingsFragment extends PreferenceFragmentCompat {
-        private final Matrix mMatrix = new Matrix();
-
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             setPreferencesFromResource(R.xml.matrix_settings, rootKey);
@@ -36,15 +34,10 @@ public class MatrixSettingsActivity extends CollapsingToolbarBaseActivity {
                 return true;
             });
             findPreference(Prefs.TEST).setOnPreferenceClickListener(preference -> {
-                mMatrix.play(Matrix.EFFECT_NOTIFICATION, Prefs.brightness(preference.getContext()));
+                Matrix.get().play(Matrix.EFFECT_NOTIFICATION,
+                        Prefs.brightness(preference.getContext()));
                 return true;
             });
-        }
-
-        @Override
-        public void onDestroy() {
-            mMatrix.close();
-            super.onDestroy();
         }
     }
 }

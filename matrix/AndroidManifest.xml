@@ -7,6 +7,13 @@
     package="org.lineageos.lk7.matrix"
     android:sharedUserId="android.uid.system">
 
+    <!-- Android asks the user before an app gets this -->
+    <permission
+        android:name="org.lineageos.lk7.matrix.permission.DRAW"
+        android:description="@string/permission_draw_description"
+        android:label="@string/permission_draw"
+        android:protectionLevel="dangerous" />
+
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -27,6 +34,12 @@
         <service
             android:name=".MatrixService"
             android:exported="false" />
+
+        <!-- For apps that show their own animations, see docs/LED_MATRIX.md -->
+        <service
+            android:name=".LiveService"
+            android:exported="true"
+            android:permission="org.lineageos.lk7.matrix.permission.DRAW" />
 
         <!-- Shown in Settings > System. Settings has the same uid as this app. -->
         <activity

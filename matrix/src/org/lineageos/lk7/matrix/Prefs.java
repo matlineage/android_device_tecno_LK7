@@ -18,6 +18,7 @@ final class Prefs {
     static final String NOTIFICATIONS = "notifications";
     static final String CALLS = "calls";
     static final String CHARGING = "charging";
+    static final String APPS = "apps";
     static final String TEST = "test";
 
     private static final String NIGHT = "night";
