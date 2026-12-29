@@ -115,6 +115,7 @@ TARGET_USERIMAGES_USE_F2FS := true
 
 # SEPolicy: vendor is prebuilt, so this only ends up in the recovery policy
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/matrix/sepolicy
 ifeq ($(LK7_WITH_IMS),true)
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/ims/sepolicy
 endif

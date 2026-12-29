@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="enable"
+        android:title="@string/matrix_enable" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:dependency="enable"
+        android:key="notifications"
+        android:summary="@string/matrix_notifications_summary"
+        android:title="@string/matrix_notifications" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:dependency="enable"
+        android:key="calls"
+        android:title="@string/matrix_calls" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:dependency="enable"
+        android:key="charging"
+        android:summary="@string/matrix_charging_summary"
+        android:title="@string/matrix_charging" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:dependency="enable"
+        android:key="night"
+        android:summary="@string/matrix_night_summary"
+        android:title="@string/matrix_night" />
+
+    <SeekBarPreference
+        android:defaultValue="50"
+        android:dependency="enable"
+        android:key="brightness"
+        android:max="100"
+        android:title="@string/matrix_brightness"
+        app:min="10"
+        app:showSeekBarValue="true" />
+
+    <Preference
+        android:dependency="enable"
+        android:key="test"
+        android:persistent="false"
+        android:summary="@string/matrix_test_summary"
+        android:title="@string/matrix_test" />
+</PreferenceScreen>

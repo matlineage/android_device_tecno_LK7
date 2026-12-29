@@ -1,0 +1,3 @@
+# LK7Matrix talks to the stock LED HAL. Its own type (tran_led_binder) only exists
+# in the prebuilt vendor policy, so the attribute has to be used here.
+binder_call(system_app, halserverdomain)

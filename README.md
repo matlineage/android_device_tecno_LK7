@@ -178,11 +178,20 @@ can only do that while the phone still has the stock system_ext. Everything else
 - **Make sure normal and emergency calling still work** before relying on the phone.
 - Video calls are off; they need more stock libraries (`vtservice`).
 
+### LED matrix
+
+`matrix/` is a small app for the lights on the back, in Settings > System > LED matrix.
+It plays the stock animations for notifications, incoming calls and the battery level
+when a charger is connected. It needs the stock vendor and odm images, which hold the
+HAL and the animations. To see what it does: `adb logcat -s LK7Matrix`.
+
+Music, games, the camera countdown and custom animations are not supported.
+
 ## Expected gaps
 
 - **Fingerprint** needs extra steps, see above.
-- **LED matrix, Transsion camera and audio extras.** The HALs are in vendor, but
-  nothing in Lineage uses them.
+- **Transsion camera and audio extras.** The HALs are in vendor, but nothing in
+  Lineage uses them.
 - **Always-on display.** Stock uses its own app; the overlay points doze back at
   SystemUI, untested.
 - Builds are signed with the public test keys, with verified boot disabled.

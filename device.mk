@@ -56,6 +56,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/init/fstab.mt6878:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.mt6878
 
+# LED matrix on the back
+PRODUCT_PACKAGES += \
+    LK7Matrix
+
 # Overlays
 PRODUCT_PACKAGES += \
     LK7FrameworksRes
