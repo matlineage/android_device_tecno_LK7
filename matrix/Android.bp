@@ -31,3 +31,26 @@ android_app {
         enabled: false,
     },
 }
+
+// Example for app developers, not part of the ROM. Build it with
+// "m LK7MatrixDemo" and install it with adb.
+android_app {
+    name: "LK7MatrixDemo",
+
+    srcs: [
+        "demo/src/**/*.java",
+        "api/**/*.aidl",
+    ],
+    aidl: {
+        local_include_dirs: ["api"],
+    },
+    manifest: "demo/AndroidManifest.xml",
+    resource_dirs: ["demo/res"],
+
+    sdk_version: "current",
+    min_sdk_version: "33",
+
+    optimize: {
+        enabled: false,
+    },
+}

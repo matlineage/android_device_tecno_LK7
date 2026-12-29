@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Matrix demo</string>
+    <string name="next">Tap for the next animation</string>
+    <string name="playing">Look at the back of the phone</string>
+    <string name="busy">Another app is using the matrix</string>
+    <string name="lost">Connection lost</string>
+    <string name="no_permission">No permission, showing the preview only</string>
+    <string name="no_matrix">No LED matrix, showing the preview only</string>
+</resources>

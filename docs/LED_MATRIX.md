@@ -14,6 +14,12 @@ Contents: [Drawing from your own app](#drawing-from-your-own-app) ·
 The LK7Matrix app in this device tree lets any app draw, once the user allows it. You
 send a 15x15 picture as often as you like; nothing is written to storage.
 
+`matrix/demo` is a complete example with a few animations. `Animation.java` is the
+part to play with. Build it in the Lineage tree, it is not part of the ROM:
+
+    m LK7MatrixDemo
+    adb install out/target/product/LK7/system/app/LK7MatrixDemo/LK7MatrixDemo.apk
+
 To write your own in Android Studio:
 
 1. Copy the two files in `matrix/api/` to `app/src/main/aidl/`, with their folders, and
@@ -171,4 +177,5 @@ small test program:
 - Live frames: a letter F shows upright and not mirrored. The HAL took 9 ms per frame and
   accepted 92 per second. How many of those the LEDs really show is not known.
 
-LK7Matrix has not run on a phone yet. Its logic was tested on a computer with a simulated HAL.
+LK7Matrix and the demo app have not run on a phone yet. Their logic was tested on a
+computer with a simulated HAL.
