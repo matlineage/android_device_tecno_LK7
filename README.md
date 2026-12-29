@@ -79,7 +79,9 @@ Read first:
   firmware (modem, tee, lk). Install to slot b.
 - Do not use `adb sideload` for the first install: it writes to slot a.
 - super is full. The leftover `*-cow` partitions and the big `tr_*` ones must go
-  before Lineage fits.
+  before Lineage fits. That leaves about 12 GiB for system, system_ext and product.
+- If the phone currently runs a GSI through DSU, `gsi wipe` below removes it. Without
+  that the phone could try to start the old GSI.
 
 `vendor`, `odm`, the `*_dlkm` partitions, `boot` and `dtbo` are already on the
 phone if it runs the firmware above, so they are not flashed here.
@@ -97,6 +99,8 @@ phone if it runs the firmware above, so they are not flashed here.
     fastboot reboot fastboot
 
     # fastbootd, now running from Lineage recovery
+    fastboot getvar is-userspace                  # must say yes
+    fastboot gsi wipe                             # only if a GSI is installed via DSU
     for p in system system_ext product vendor odm odm_dlkm system_dlkm; do
         fastboot delete-logical-partition ${p}_b-cow
     done
