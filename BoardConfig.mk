@@ -115,6 +115,9 @@ TARGET_USERIMAGES_USE_F2FS := true
 
 # SEPolicy: vendor is prebuilt, so this only ends up in the recovery policy
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+ifeq ($(LK7_WITH_IMS),true)
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/ims/sepolicy
+endif
 
 # Verified Boot (test keys, verification disabled; needs an unlocked bootloader)
 BOARD_AVB_ENABLE := true

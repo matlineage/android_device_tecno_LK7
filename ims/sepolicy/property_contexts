@@ -1,0 +1,4 @@
+# Stock has own types for these. radio_prop can be set by the IMS app and read
+# by the prebuilt vendor side, and needs no new types.
+vendor.gsm.radio.ss.sc               u:object_r:radio_prop:s0 exact string
+vendor.ril.imsconfig.force.notify    u:object_r:radio_prop:s0 exact string

@@ -127,8 +127,8 @@ first OTA, slot a needs the same firmware as slot b (`lk`, `tee`, `modem`, `scp`
 
 ## After the first boot
 
-Fingerprint support is written from the stock code and has never run. Get a build to
-boot without it first.
+Both features below are written from the stock code and have never run. Get a build
+to boot without them, then add one at a time.
 
 `patches/apply.sh` changes other projects in the source tree. Run it again after a
 `repo sync`; it skips what is already applied and stops if a patch no longer fits.
@@ -152,11 +152,28 @@ To check it: `adb logcat -s TranUdfps` should print `Using under-display sensor`
 boot. If the icon shows but nothing is read, look for `fingerprint` and `hwcomposer`
 messages while pressing. Unlocking with the screen off is not enabled.
 
+### VoLTE and VoWiFi
+
+    device/tecno/LK7/patches/apply.sh ims
+    device/tecno/LK7/extract-blobs.py --ims ...   # needs erofs-utils 1.5 or newer
+    export LK7_WITH_IMS=true                      # for every build with IMS
+
+Then run `breakfast LK7` again and rebuild. `--ims` collects everything again plus
+MediaTek's IMS apps and jars from the stock system_ext; adb mode can only do that while
+the phone still has the stock system_ext. Everything else is in `ims/`.
+
+- The switch adds jars to the boot class path. If a build with it does not boot,
+  rebuild without it.
+- Lineage only offers VoLTE for carriers it knows. To test with another one:
+  `adb root; adb shell setprop persist.dbg.volte_avail_ovr 1` (`wfc_avail_ovr` for Wi-Fi
+  calling), then reboot.
+- Check `adb logcat -b radio -b main | grep -iE 'ims|wfo'`.
+- **Make sure normal and emergency calling still work** before relying on the phone.
+- Video calls are off; they need more stock libraries (`vtservice`).
+
 ## Expected gaps
 
-- **Fingerprint** needs extra steps, see above.
-- **VoLTE, VoWiFi.** MediaTek's IMS app and framework live in stock system_ext and
-  are not included.
+- **Fingerprint** and **VoLTE/VoWiFi** need extra steps, see above.
 - **LED matrix, Transsion camera and audio extras.** The HALs are in vendor, but
   nothing in Lineage uses them.
 - **Always-on display.** Stock uses its own app; the overlay points doze back at

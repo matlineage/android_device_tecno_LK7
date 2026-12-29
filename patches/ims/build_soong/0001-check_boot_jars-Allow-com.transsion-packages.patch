@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LK7 <lk7@localhost>
+Date: Wed, 30 Dec 2026 02:12:04 +0700
+Subject: [PATCH] check_boot_jars: Allow com.transsion packages
+
+The stock mediatek-telephony-base.jar of Tecno, Infinix and itel phones has a
+few classes in com.transsion.
+---
+ scripts/check_boot_jars/package_allowed_list.txt | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/scripts/check_boot_jars/package_allowed_list.txt b/scripts/check_boot_jars/package_allowed_list.txt
+index 335d29c..0ce628f 100644
+--- a/scripts/check_boot_jars/package_allowed_list.txt
++++ b/scripts/check_boot_jars/package_allowed_list.txt
+@@ -225,6 +225,9 @@ mediatek\..*
+ vendor\.mediatek
+ vendor\.mediatek\..*
+ 
++# Transsion adds (part of their MediaTek telephony jar)
++com\.transsion\..*
++
+ # NT adds
+ com\.nothing
+ com\.nothing\..*

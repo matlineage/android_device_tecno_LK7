@@ -1,0 +1,35 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// The IMS app calls a Transsion class that is part of the stock framework. It
+// already asks for an optional library with this name, so provide it there.
+java_library {
+    name: "com.mediatek.ims.oemplugin",
+    srcs: ["stubs/src/**/*.java"],
+    installable: true,
+    sdk_version: "current",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "com.mediatek.ims.oemplugin.xml",
+    src: "configs/com.mediatek.ims.oemplugin.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-lk7-ims.xml",
+    src: "configs/privapp-permissions-lk7-ims.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "com.mediatek.ims.config.xml",
+    src: "configs/com.mediatek.ims.config.xml",
+    sub_dir: "sysconfig",
+    system_ext_specific: true,
+}

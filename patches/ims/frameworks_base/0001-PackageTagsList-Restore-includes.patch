@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LK7 <lk7@localhost>
+Date: Wed, 30 Dec 2026 02:12:04 +0700
+Subject: [PATCH] PackageTagsList: Restore includes()
+
+It was renamed to containsPackage(). Prebuilt MediaTek IMS apps still call the
+old name when they look up the location for Wi-Fi calling and would crash.
+---
+ core/java/android/os/PackageTagsList.java | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/core/java/android/os/PackageTagsList.java b/core/java/android/os/PackageTagsList.java
+index 733da59..02ee9cf 100644
+--- a/core/java/android/os/PackageTagsList.java
++++ b/core/java/android/os/PackageTagsList.java
+@@ -72,6 +72,15 @@ public final class PackageTagsList implements Parcelable {
+         return mPackageTags.containsKey(packageName);
+     }
+ 
++    /**
++     * Former name of {@link #containsPackage(String)}, still used by prebuilt MediaTek IMS apps.
++     *
++     * @hide
++     */
++    public boolean includes(@NonNull String packageName) {
++        return containsPackage(packageName);
++    }
++
+ 
+     /**
+      * Returns true if the given attribution tag is found within this instance under any package.
