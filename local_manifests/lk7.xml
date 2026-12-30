@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Copy to .repo/local_manifests/lk7.xml and replace YOUR_GITHUB_USER -->
 <manifest>
-  <project path="device/tecno/LK7" name="YOUR_GITHUB_USER/android_device_tecno_LK7" remote="github" revision="lineage-24.0" />
+  <project path="device/tecno/LK7" name="matlineage/android_device_tecno_LK7" remote="github" revision="lineage-24.0" />
   <project path="hardware/mediatek" name="LineageOS/android_hardware_mediatek" remote="github" />
 </manifest>
