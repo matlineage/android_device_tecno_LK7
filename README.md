@@ -34,9 +34,10 @@ All of this was tested in a DSU, with the stock kernel and vendor.
 | Bluetooth headsets | music and calls work | the profile switches from stock `/system` in `product.prop`; Android leaves them off by default |
 | Wi-Fi and hotspot | work | |
 | LED matrix | works | the app in `matrix/`, see [LED matrix](#led-matrix) |
+| NFC | detects cards | without an app for the card Android shows nothing; paying is not tested |
 | Auto-rotate, automatic brightness, screen off at the ear | work | |
 
-Not tested yet: GPS, NFC, VoWiFi, emergency calls, and everything that needs a real install
+Not tested yet: GPS, NFC payments, VoWiFi, emergency calls, and everything that needs a real install
 (boot images, recovery, OTA updates). Video calls are off.
 
 ## How it works
