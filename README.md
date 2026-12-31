@@ -221,9 +221,8 @@ separate message, which plain Lineage does not send. `MtkInCallService` from
 
 ### VoLTE and VoWiFi
 
-On by default. Outgoing VoLTE calls and SMS over IMS work, tested with one carrier.
-Incoming calls, emergency calls and VoWiFi are not tested yet. If you left IMS out of a
-build, run steps 2 and 3 above in full, `unset LK7_WITH_IMS`, and run `breakfast LK7` again
+On by default. VoLTE calls in both directions and sending SMS over IMS work, tested with
+one carrier. Emergency calls and VoWiFi are not tested yet. If you left IMS out of a build, run steps 2 and 3 above in full, `unset LK7_WITH_IMS`, and run `breakfast LK7` again
 before rebuilding.
 
 `extract-blobs.py` takes MediaTek's IMS apps and jars from the stock system_ext; adb mode
