@@ -16,6 +16,7 @@ $(call inherit-product, hardware/mediatek/frameworks/mediatek-frameworks.mk)
 
 # The overlays in hardware/mediatek go to vendor, which is prebuilt here
 PRODUCT_PACKAGES += \
+    LK7ImsCarrierConfigRes \
     LK7ImsFrameworksRes \
     LK7ImsTelephonyRes \
     com.mediatek.ims.oemplugin \

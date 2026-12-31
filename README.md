@@ -81,7 +81,8 @@ Things that follow from that:
        mka bacon
 
 VoLTE and VoWiFi are included by default. To leave them out, run
-`export LK7_WITH_IMS=false` before `breakfast`. The `ims` patches are not needed then, and `extract-blobs.py --no-ims` works without `erofs-utils`.
+`export LK7_WITH_IMS=false` before `breakfast`. The `ims` patches are not needed then, and
+`extract-blobs.py --no-ims` works without `erofs-utils`.
 
 ## Flash
 
@@ -215,8 +216,9 @@ messages while pressing. Unlocking with the screen off is not enabled.
 ### VoLTE and VoWiFi
 
 On by default. Outgoing VoLTE calls and SMS over IMS work, tested with one carrier.
-Incoming calls, emergency calls and VoWiFi are not tested yet. If you left IMS out of a build, run steps 2 and 3 above in
-full, `unset LK7_WITH_IMS`, and run `breakfast LK7` again before rebuilding.
+Incoming calls, emergency calls and VoWiFi are not tested yet. If you left IMS out of a
+build, run steps 2 and 3 above in full, `unset LK7_WITH_IMS`, and run `breakfast LK7` again
+before rebuilding.
 
 `extract-blobs.py` takes MediaTek's IMS apps and jars from the stock system_ext; adb mode
 can only do that while the phone still has the stock system_ext. Everything else is in
@@ -224,7 +226,8 @@ can only do that while the phone still has the stock system_ext. Everything else
 
 - This adds jars to the boot class path. If a build does not boot, try one with
   `LK7_WITH_IMS=false`.
-- Lineage only offers VoLTE for carriers it knows. To test with another one:
+- Lineage only offers VoLTE for carriers it knows. This tree adds XL Axiata (Indonesia) in
+  `ims/overlay/LK7ImsCarrierConfigRes`; add others there once they work. To test one:
   `adb root; adb shell setprop persist.dbg.volte_avail_ovr 1` (`wfc_avail_ovr` for Wi-Fi
   calling), then reboot.
 - In a DSU a reboot goes back to stock. This works without one, until the next restart:

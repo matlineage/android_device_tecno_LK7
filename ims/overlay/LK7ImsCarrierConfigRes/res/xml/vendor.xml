@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+
+<!-- Carriers where VoLTE was tested on this phone and Android has it off. cid is the
+     Android carrier ID. -->
+<carrier_config_list>
+    <!-- XL Axiata, Indonesia -->
+    <carrier_config cid="788">
+        <boolean name="carrier_volte_available_bool" value="true" />
+    </carrier_config>
+</carrier_config_list>
