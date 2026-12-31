@@ -35,11 +35,14 @@ All of this was tested in a DSU, with the stock kernel and vendor.
 | Wi-Fi and hotspot | work | |
 | LED matrix | works | the app in `matrix/`, see [LED matrix](#led-matrix) |
 | GPS | works | uses GPS, Galileo and BeiDou; first position in about 9 seconds |
-| NFC | detects cards | without an app for the card Android shows nothing; paying is not tested |
+| NFC | detects cards | without an app for the card Android shows nothing |
 | Auto-rotate, automatic brightness, screen off at the ear | work | |
 
-Not tested yet: NFC payments, VoWiFi, emergency calls, and everything that needs a real install
-(boot images, recovery, OTA updates). Video calls are off.
+Not tested yet: emergency calls, and everything that needs a real install (boot images,
+recovery, OTA updates). Video calls are off.
+
+VoWiFi and NFC payments are not tested either, and I don't plan to, because I don't use
+them. Reports are welcome.
 
 ## How it works
 
