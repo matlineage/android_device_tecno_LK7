@@ -9,9 +9,9 @@
 | Kernel | stock GKI `6.1.157-android14-11` |
 
 **Status: builds, and the system side boots.** The built system, system_ext and product
-images have run as a DSU on top of stock, with mobile data, all three cameras and
-fingerprint unlock. The boot images, recovery and a real install have never been tried.
-VoLTE has never run either.
+images have run as a DSU on top of stock, with mobile data, all three cameras,
+fingerprint unlock and VoLTE. The boot images, recovery and a real install have never been
+tried.
 
 > **This tree needs patches in other projects.** They are not part of LineageOS, and
 > `repo sync` does not apply them. Without them the build finishes normally, but
@@ -80,9 +80,8 @@ Things that follow from that:
        breakfast LK7
        mka bacon
 
-VoLTE and VoWiFi are included by default and have never run. For the very first build
-it is safer to leave them out: `export LK7_WITH_IMS=false` before `breakfast`. The `ims`
-patches are not needed then, and `extract-blobs.py --no-ims` works without `erofs-utils`.
+VoLTE and VoWiFi are included by default. To leave them out, run
+`export LK7_WITH_IMS=false` before `breakfast`. The `ims` patches are not needed then, and `extract-blobs.py --no-ims` works without `erofs-utils`.
 
 ## Flash
 
@@ -191,8 +190,7 @@ slot a's stock recovery is gone as a way back. Before the first OTA, slot a need
 
 ## After the first boot
 
-Fingerprint works. VoLTE is written from the stock code and has never run; if a build with
-it does not boot, leave it out. Both need the patches from step 2 of [Build](#build).
+Fingerprint and VoLTE work. Both need the patches from step 2 of [Build](#build).
 
 ### Fingerprint
 
@@ -216,7 +214,8 @@ messages while pressing. Unlocking with the screen off is not enabled.
 
 ### VoLTE and VoWiFi
 
-On by default. If you left them out of the first build, run steps 2 and 3 above in
+On by default. Outgoing VoLTE calls and SMS over IMS work, tested with one carrier.
+Incoming calls, emergency calls and VoWiFi are not tested yet. If you left IMS out of a build, run steps 2 and 3 above in
 full, `unset LK7_WITH_IMS`, and run `breakfast LK7` again before rebuilding.
 
 `extract-blobs.py` takes MediaTek's IMS apps and jars from the stock system_ext; adb mode
@@ -228,6 +227,10 @@ can only do that while the phone still has the stock system_ext. Everything else
 - Lineage only offers VoLTE for carriers it knows. To test with another one:
   `adb root; adb shell setprop persist.dbg.volte_avail_ovr 1` (`wfc_avail_ovr` for Wi-Fi
   calling), then reboot.
+- In a DSU a reboot goes back to stock. This works without one, until the next restart:
+  `adb root; adb shell cmd phone cc set-value -s 0 carrier_volte_available_bool true`
+  (`carrier_wfc_ims_available_bool` for Wi-Fi calling).
+- `*#*#4636#*#*` > Phone information > menu > IMS Service Status shows if it registered.
 - Check `adb logcat -b radio -b main | grep -iE 'ims|wfo'`.
 - **Make sure normal and emergency calling still work** before relying on the phone.
 - Video calls are off; they need more stock libraries (`vtservice`).
