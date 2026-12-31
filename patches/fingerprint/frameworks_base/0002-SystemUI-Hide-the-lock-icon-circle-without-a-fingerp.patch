@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LK7 <lk7@localhost>
+Date: Thu, 31 Dec 2026 15:49:25 +0700
+Subject: [PATCH] SystemUI: Hide the lock icon circle without a fingerprint
+
+On phones with an under-display sensor the lock screen always draws a
+circle behind the lock icon. Only do that when a fingerprint is set up.
+---
+ .../keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt         | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt
+index 4d87c24..a3429f1 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt
+@@ -195,7 +195,9 @@ constructor(
+         }
+     }
+ 
+-    val useBackgroundProtection: StateFlow<Boolean> = isUdfpsSupported
++    // Only draw the circle behind the icon if a fingerprint can be used
++    val useBackgroundProtection: Flow<Boolean> =
++        deviceEntryUdfpsInteractor.isUdfpsEnrolledAndEnabled.distinctUntilChanged()
+     val burnInOffsets: Flow<BurnInOffsets> =
+         deviceEntryUdfpsInteractor.isUdfpsEnrolledAndEnabled
+             .flatMapLatest { udfpsEnrolled ->

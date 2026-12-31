@@ -196,8 +196,8 @@ Fingerprint and VoLTE work. Both need the patches from step 2 of [Build](#build)
 ### Fingerprint
 
 If the build printed `LK7: the fingerprint patch is not applied`, do step 2 of
-[Build](#build) and rebuild. The patch changes only `frameworks/base`, and does nothing on phones
-without the Transsion fingerprint HAL. The stock HAL claims an unknown sensor type and
+[Build](#build) and rebuild. The main patch changes only `frameworks/base`, and does nothing on
+phones without the Transsion fingerprint HAL. The stock HAL claims an unknown sensor type and
 ignores Android's under-display calls, so the patch (`TranUdfps.java`):
 
 - takes the sensor position from `config_udfps_sensor_props` in the overlay
@@ -212,6 +212,8 @@ boot. If the icon shows but nothing is read, look for `fingerprint` and `hwcompo
 messages while pressing. Unlocking with the screen off is not enabled.
 
 `overlay/LK7SystemUI` sets the size of the icon and moves the lock screen text below it.
+A second, optional patch (`0002-SystemUI-...`) hides the circle behind the lock icon until
+a fingerprint is set up. Android always draws it on phones with an under-display sensor.
 
 ### Call volume
 
