@@ -31,6 +31,7 @@ All of this was tested in a DSU, with the stock kernel and vendor.
 | VoLTE on XL Axiata | works | carrier overlay, Lineage does not offer it there by default |
 | Call volume | works | `MtkInCallService` and 15 volume steps, see [Call volume](#call-volume) |
 | Tap to wake | works | small app and key layout, see [Tap to wake](#tap-to-wake) |
+| Camera button | not tested in a build yet | key layout and overlay, see [Camera button](#camera-button) |
 | Bluetooth headsets | music and calls work | the profile switches from stock `/system` in `product.prop`; Android leaves them off by default |
 | Wi-Fi and hotspot | work | |
 | LED matrix | works | the app in `matrix/`, see [LED matrix](#led-matrix) |
@@ -278,6 +279,18 @@ Off by default, the switch is in the display settings. The touch driver detects 
 tap and sends key 198, which `taptowake/keylayout/mtk-tpd.kl` maps to wake up. The app in
 `taptowake/` passes the setting to `/proc/gesture_function` (`cc1` on, `cc2` off). The
 driver only looks at it when the screen turns off.
+
+### Camera button
+
+Stock calls the extra button `Ai_Key`. It sends key 605, which Android does not know, so
+`keylayout/gpio-keys.kl` maps it to the standard camera key (`KEYCODE_CAMERA`). Aperture
+and Open Camera take a photo with it by default.
+
+Outside the camera it does nothing. Settings > System > Buttons can make it wake the
+screen, or open the camera after a long press; both are off by default. For anything else,
+use a key mapping app.
+
+To check the button: `adb shell getevent -l /dev/input/event0` shows `025d` for each press.
 
 ### LED matrix
 

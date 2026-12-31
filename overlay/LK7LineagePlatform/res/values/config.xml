@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Camera (32) and volume (64), for Settings > System > Buttons -->
+    <integer name="config_deviceHardwareKeys">96</integer>
+    <integer name="config_deviceHardwareWakeKeys">96</integer>
+
+    <!-- The camera button has no half press -->
+    <bool name="config_singleStageCameraKey">true</bool>
+</resources>
