@@ -1,7 +1,22 @@
 # Audio. The stock HAL has 15 call volume steps, MtkInCallService assumes 7.
 ro.config.vc_call_vol_steps=15
 
-# Bluetooth (from stock /product and /tr_product)
+# Bluetooth. Android leaves every profile off unless a property turns it on. Without
+# a2dp.source and hfp.ag, headsets pair but get no audio. From stock /system.
+bluetooth.profile.a2dp.source.enabled=true
+bluetooth.profile.asha.central.enabled=true
+bluetooth.profile.avrcp.target.enabled=true
+bluetooth.profile.bas.client.enabled=true
+bluetooth.profile.gatt.enabled=true
+bluetooth.profile.hfp.ag.enabled=true
+bluetooth.profile.hid.device.enabled=true
+bluetooth.profile.hid.host.enabled=true
+bluetooth.profile.map.server.enabled=true
+bluetooth.profile.opp.enabled=true
+bluetooth.profile.pan.nap.enabled=true
+bluetooth.profile.pan.panu.enabled=true
+bluetooth.profile.pbap.server.enabled=true
+# From stock /product and /tr_product
 bluetooth.profile.bap.broadcast.assist.enabled=true
 bluetooth.profile.bap.broadcast.source.enabled=true
 bluetooth.profile.bap.unicast.client.enabled=true

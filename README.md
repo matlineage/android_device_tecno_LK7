@@ -31,7 +31,7 @@ All of this was tested in a DSU, with the stock kernel and vendor.
 | VoLTE on XL Axiata | works | carrier overlay, Lineage does not offer it there by default |
 | Call volume | works | `MtkInCallService` and 15 volume steps, see [Call volume](#call-volume) |
 | Tap to wake | works | small app and key layout, see [Tap to wake](#tap-to-wake) |
-| Bluetooth headsets | **no audio**, they pair but show up under other devices | the A2DP and headset profiles are not switched on; being fixed |
+| Bluetooth headsets | music and calls work | the profile switches from stock `/system` in `product.prop`; Android leaves them off by default |
 
 Not tested yet: VoWiFi, emergency calls, Wi-Fi, GPS, NFC, the LED matrix app in Lineage,
 and everything that needs a real install (boot images, recovery, OTA updates). Video calls
