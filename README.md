@@ -88,6 +88,13 @@ patches are not needed then, and `extract-blobs.py --no-ims` works without `erof
 
 This wipes the phone. It needs an unlocked bootloader and `fastboot`.
 
+> **A bad flash can leave you with no way back.** This phone has no button combination
+> for fastboot. Volume Up + Power opens recovery, and fastboot is reached from its menu
+> or with `adb reboot bootloader`. Recovery itself runs from `boot`, `init_boot` and
+> `vendor_boot`, so if one of those is broken, both recovery and fastboot can be out of
+> reach. The steps below replace `init_boot` and `vendor_boot` and have never been
+> tried. Running the system images as a DSU does not touch these partitions.
+
 Read first:
 
 - Keep the full dump somewhere safe. It is the way back.
@@ -131,7 +138,8 @@ phone if it runs the firmware above, so they are not flashed here.
     # Lineage recovery: Factory reset > Format data, then reboot
 
 If fastbootd does not come up after `fastboot reboot fastboot`, the new
-vendor_boot is the suspect: go back to the bootloader and flash
+vendor_boot is the suspect. If you can still get to the bootloader (see the warning
+above, there may be no way), flash
 `vendor/tecno/LK7/stock/vendor_boot.img` and `stock/init_boot.img`. Stock fastbootd
 can do the rest, and the system partitions can be tried with the stock ramdisks.
 `tr_manifest_b` has to stay in that case, the stock fstab cannot boot without it.
