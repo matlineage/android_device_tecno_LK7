@@ -116,15 +116,33 @@ VoLTE and VoWiFi are included by default. To leave them out, run
 ### Google apps
 
 Optional, not tested in a build yet. Stock recovery only takes zips signed by Tecno, so a GApps
-zip cannot be flashed the usual way. Build [MindTheGapps](https://gitlab.com/MindTheGapps/vendor_gapps)
-into the image instead:
+zip cannot be flashed the usual way. Build
+[MindTheGapps](https://gitlab.com/MindTheGapps/vendor_gapps) into the image instead.
 
-    cp device/tecno/LK7/local_manifests/gapps.xml .repo/local_manifests/
-    repo sync -c vendor/gapps
+1. From the top of the source tree, get the apps. This needs `git-lfs`.
 
-Then build as above. `device.mk` includes them when `vendor/gapps` exists; run
-`export LK7_WITH_GAPPS=false` before `breakfast` to leave them out. Wipe data after flashing the first
-build that has them. Google's apps are proprietary, so do not share these builds.
+       cp device/tecno/LK7/local_manifests/gapps.xml .repo/local_manifests/
+       repo sync -c vendor/gapps
+
+2. Check that the big files are really there. This must show about 100 MB, not a few hundred
+   bytes. If it is tiny, run `git -C vendor/gapps lfs pull`.
+
+       ls -lh vendor/gapps/arm64/proprietary/product/priv-app/Phonesky/Phonesky.apk
+
+3. Build as in step 4 above. `device.mk` includes the apps when `vendor/gapps` exists.
+
+4. Flash `system`, `system_ext` and `product` as in [Install](#2-install), then wipe data in
+   recovery. Later builds that also have the apps should not need a wipe.
+
+5. If Google says the device is not certified, register it at
+   <https://www.google.com/android/uncertified>. It asks for the GSF ID, which this shows after
+   `adb root`:
+
+       adb shell 'sqlite3 /data/data/com.google.android.gsf/databases/gservices.db \
+           "select value from main where name = \"android_id\";"'
+
+To build without them, run `export LK7_WITH_GAPPS=false` before `breakfast`. Google's apps are
+proprietary, so do not share builds that have them.
 
 ## Flash
 
