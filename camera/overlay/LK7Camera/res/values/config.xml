@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Usage reports to Tecno -->
+    <bool name="enable_athena">false</bool>
+
+    <!-- Portrait. Crashes without libitdfacebeauty_prev.so -->
+    <bool name="pmaster_mode_support">false</bool>
+    <bool name="pmaster_guide_support">false</bool>
+
+    <!-- Vlog. Crashes without the ByteDance video libraries -->
+    <bool name="vlog_mode_support">false</bool>
+
+    <!-- AI and makeup modes, they need libraries and models from tr_product -->
+    <bool name="ai_art_museum_support">false</bool>
+    <bool name="aigc_mode_support">false</bool>
+    <bool name="make_up_mode_support">false</bool>
+</resources>

@@ -11,5 +11,7 @@ af8fb672669660364fbc8b1c02dedbbef6a744712369521836372bb657d35e6a  odm
 079ab36b880c187fa9ec0b8673bb697eea01c6ad7016a2f94a18f51102af42a6  vendor_dlkm
 be8d530c974531fdef3beefbefb847887a09029d5c2aae1176c37aef76ac22aa  odm_dlkm
 8c2de9d7128d9b41d64323f675ebfc1f2d4db79b18e28d4da9bab0c2c2e7b306  system_dlkm
-# Not read with --no-ims
+# Not read with --no-ims, unless --camera is given
 e3eb4d720e5eb4b350d2f1d83d0ad75305e2d08ae3c8154a1c0543b3580773e4  system_ext
+# Only read with --camera
+53718cb4807ac5afda4d06126a9358157e236fabb4e7df758e0be5efc438ec28  tr_product

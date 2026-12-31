@@ -26,6 +26,7 @@ a real install, the rest in a DSU with the same system side.
 |---|---|---|
 | Mobile data (LTE, 5G) | works | |
 | Cameras | all three work | `vendor.camera.tran.nums=1`, or the ultrawide stays hidden |
+| Stock camera app | optional; photos, 2x, night, Pro and video worked as a normally installed app, not built in yet | Tecno's settings file, see [Stock camera](#stock-camera) |
 | Fingerprint unlock | works, screen on only | source patch, see [Fingerprint](#fingerprint) |
 | Fingerprint icon and lock screen | works | icon size and text position in `overlay/LK7SystemUI`; a patch hides the circle until a fingerprint is set up |
 | VoLTE calls and SMS | work in both directions | MediaTek's IMS apps and source patches, see [VoLTE](#volte-and-vowifi) |
@@ -112,6 +113,17 @@ Things that follow from that:
 VoLTE and VoWiFi are included by default. To leave them out, run
 `export LK7_WITH_IMS=false` before `breakfast`. The `ims` patches are not needed then, and
 `extract-blobs.py --no-ims` works without `erofs-utils`.
+
+### Building with the stock camera
+
+Optional. Tecno's camera app next to Aperture. `extract-blobs.py` only takes it with `--camera`,
+which reads 4 GB more:
+
+    ./extract-blobs.py --images ~/lk7_dump --slot b --camera
+
+The script replaces the whole output directory, so give `--camera` every time you run it.
+`device.mk` includes the app when the files are there. To build without it, run
+`export LK7_WITH_CAMERA=false` before `breakfast`. What works is in [Stock camera](#stock-camera).
 
 ### Google apps
 
@@ -352,6 +364,31 @@ use a key mapping app.
 
 To check the button: `adb shell getevent -l /dev/input/event0` shows `025d` for each press.
 
+### Stock camera
+
+Reasons to use it: Pro mode, night mode, and a better 2x. At 2x the app puts the 50 MP main
+sensor in its crop mode, so the photo has real extra detail. Aperture only enlarges the normal
+image. After zooming, wait a few seconds before you take the photo: in the tests the sensor
+sometimes switched only after 2 to 4 seconds.
+
+Tested with the app installed as a normal app, together with Tecno's settings file: photos with
+the back and front camera, 2x, night, Pro, and 1080p video. Built into the image it is not
+tested yet.
+
+- `extract-blobs.py --camera` takes the app from the stock system_ext and
+  `TranCamera_Overlay_LK7_OP_ui5.apk` from tr_product. That file has the settings for this
+  phone. Without it photos are 2 MP and night mode crashes.
+- `camera/overlay/LK7Camera` turns off portrait, vlog, AIGC, AI art, makeup and the usage
+  reports to Tecno. Portrait and vlog crash without libraries that are not included (573 MB
+  for all modes).
+- `camera/configs` lets the app change secure settings and work across users, as on stock. It
+  does not get the status bar and media storage permissions it also asks for.
+- Not tested: slow motion, time lapse, dual video, document, high resolution, underwater.
+- Once the preview froze when switching to video. Reopening the app fixed it; the cause is not
+  known.
+- The app has internet access. Its usage reports are off, but it was not checked for other
+  traffic.
+
 ### LED matrix
 
 `matrix/` is a small app for the lights on the back, in Settings > System > LED matrix.
@@ -379,8 +416,7 @@ The stock animations for music, games and the camera countdown are not used.
 ## Expected gaps
 
 - **Fingerprint** needs a source patch, see step 2 of [Build](#build).
-- **Transsion camera and audio extras.** The HALs are in vendor, but nothing in
-  Lineage uses them.
+- **Transsion audio extras.** The HALs are in vendor, but nothing in Lineage uses them.
 - **Always-on display.** Stock uses its own app; the overlay points doze back at
   SystemUI, untested.
 - Builds are signed with the public test keys, with verified boot disabled.
