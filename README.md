@@ -88,19 +88,19 @@ patches are not needed then, and `extract-blobs.py --no-ims` works without `erof
 
 This wipes the phone. It needs an unlocked bootloader and `fastboot`.
 
-> **A bad flash can leave you with no way back.** This phone has no button combination
+> **Test your way back before you flash anything.** This phone has no button combination
 > for fastboot. Volume Up + Power opens recovery, and fastboot is reached from its menu
 > or with `adb reboot bootloader`. Recovery itself runs from `boot`, `init_boot` and
-> `vendor_boot`, so if one of those is broken, both recovery and fastboot can be out of
-> reach. The steps below replace `init_boot` and `vendor_boot` and have never been
-> tried. Running the system images as a DSU does not touch these partitions.
+> `vendor_boot`, so if one of those is broken on slot b, the only known way back is the
+> recovery on slot a. See [Slot a as a way back](#slot-a-as-a-way-back). Running the system
+> images as a DSU does not touch these partitions.
 
 Read first:
 
 - Keep the full dump somewhere safe. It is the way back.
-- **There is no working second slot.** Slot a is marked unbootable and has older
-  firmware (modem, tee, lk). Install to slot b.
-- Do not use `adb sideload` for the first install: it writes to slot a.
+- **Install to slot b, and leave slot a alone.** Slot a has older stock firmware and no
+  Android to start, but its recovery works and is your way back.
+- Do not use `adb sideload` and do not install stock updates: they write to slot a.
 - super is full. The leftover `*-cow` partitions and the big `tr_*` ones must go
   before Lineage fits. That leaves about 12 GiB for system, system_ext and product.
 - If the phone currently runs a GSI through DSU, `gsi wipe` below removes it. Without
@@ -114,6 +114,7 @@ phone if it runs the firmware above, so they are not flashed here.
     # bootloader fastboot
     adb reboot bootloader
     fastboot getvar current-slot                  # must say b
+    fastboot set_active b                         # turns the fallback to slot a on
     fastboot flash init_boot_b init_boot.img
     fastboot flash vendor_boot_b vendor_boot.img
     fastboot flash vbmeta_b vbmeta.img
@@ -138,11 +139,38 @@ phone if it runs the firmware above, so they are not flashed here.
     # Lineage recovery: Factory reset > Format data, then reboot
 
 If fastbootd does not come up after `fastboot reboot fastboot`, the new
-vendor_boot is the suspect. If you can still get to the bootloader (see the warning
-above, there may be no way), flash
+vendor_boot is the suspect. Get back to the bootloader, through slot a if needed, and flash
 `vendor/tecno/LK7/stock/vendor_boot.img` and `stock/init_boot.img`. Stock fastbootd
 can do the rest, and the system partitions can be tried with the stock ramdisks.
 `tr_manifest_b` has to stay in that case, the stock fstab cannot boot without it.
+
+### Slot a as a way back
+
+Tested on one phone, with the stock firmware listed at the top. Yours may have something
+else in slot a, so test it while slot b still works. If slot a's first boot stage does
+not start at all, the phone may be stuck for good. Back up your data first.
+
+    adb reboot bootloader
+    fastboot getvar current-slot                  # must say b
+    fastboot set_active a                         # must say OKAY
+    fastboot reboot recovery
+
+Recovery shows a build number at the top. It must differ from the one slot b's recovery
+shows (on the tested phone `301650028` for a, `301650037` for b). Choose "Reboot to
+bootloader", not "Reboot system", and never accept a factory reset. Then go back:
+
+    fastboot getvar current-slot                  # says a
+    fastboot set_active b                         # must say OKAY
+    fastboot reboot
+
+According to the stock bootloader's code, the phone also switches to slot a by itself when
+slot b fails to start about 7 times. **That automatic switch has not been tested.** It needs
+two things:
+
+- Slot a was made active once, as above. Before that it is disabled.
+- `fastboot set_active b` was run after the last normal start of Android. Android marks
+  the slot as good each time it starts, and a slot marked as good never falls back. Run
+  it again right before flashing `boot`, `init_boot` or `vendor_boot`.
 
 ### Back to stock
 
@@ -156,8 +184,8 @@ From the bootloader, with the files of the original dump:
 
 ### OTA updates
 
-`mka bacon` makes an OTA zip, but installing it switches to slot a. Before the
-first OTA, slot a needs the same firmware as slot b (`lk`, `tee`, `modem`, `scp`,
+`mka bacon` makes an OTA zip, but installing it writes to slot a and switches to it, so
+slot a's stock recovery is gone as a way back. Before the first OTA, slot a needs the same firmware as slot b (`lk`, `tee`, `modem`, `scp`,
 `sspm`, `gz`, `spmfw`, `mcupm`, `dpm`, `vcp`, `gpueb`, `ccu`, `apusys`, `pi_img`,
 `mcf_ota`, `connsys_*`, `logo`, `tkv`, `pvmfw`). Not tested; get slot b working first.
 
