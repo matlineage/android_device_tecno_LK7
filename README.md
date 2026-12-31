@@ -9,9 +9,9 @@
 | Kernel | stock GKI `6.1.157-android14-11` |
 
 **Status: builds, and the system side boots.** The built system, system_ext and product
-images have run as a DSU on top of stock, with mobile data and all three cameras. The
-boot images, recovery and a real install have never been tried. Fingerprint and VoLTE
-have never run either.
+images have run as a DSU on top of stock, with mobile data, all three cameras and
+fingerprint unlock. The boot images, recovery and a real install have never been tried.
+VoLTE has never run either.
 
 > **This tree needs patches in other projects.** They are not part of LineageOS, and
 > `repo sync` does not apply them. Without them the build finishes normally, but
@@ -155,9 +155,8 @@ first OTA, slot a needs the same firmware as slot b (`lk`, `tee`, `modem`, `scp`
 
 ## After the first boot
 
-Fingerprint and VoLTE are written from the stock code and have never run. If a build with
-them does not boot, leave them out and add one at a time. Both need the patches from
-step 2 of [Build](#build).
+Fingerprint works. VoLTE is written from the stock code and has never run; if a build with
+it does not boot, leave it out. Both need the patches from step 2 of [Build](#build).
 
 ### Fingerprint
 
@@ -176,6 +175,8 @@ ignores Android's under-display calls, so the patch (`TranUdfps.java`):
 To check it: `adb logcat -s TranUdfps` should print `Using under-display sensor` at
 boot. If the icon shows but nothing is read, look for `fingerprint` and `hwcomposer`
 messages while pressing. Unlocking with the screen off is not enabled.
+
+`overlay/LK7SystemUI` sets the size of the icon and moves the lock screen text below it.
 
 ### VoLTE and VoWiFi
 
