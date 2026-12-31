@@ -17,6 +17,9 @@
         <item>91</item>
     </integer-array>
 
+    <!-- Shows the switch in Settings, taptowake/ passes it to the touch driver -->
+    <bool name="config_supportDoubleTapWake">true</bool>
+
     <!-- Brightness -->
     <bool name="config_automatic_brightness_available">true</bool>
     <integer-array name="config_autoBrightnessLevels">

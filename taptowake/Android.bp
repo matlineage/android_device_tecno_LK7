@@ -1,0 +1,26 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app {
+    name: "LK7TapToWake",
+
+    srcs: ["src/**/*.java"],
+
+    certificate: "platform",
+    platform_apis: true,
+    system_ext_specific: true,
+
+    required: ["mtk-tpd.kl"],
+
+    optimize: {
+        enabled: false,
+    },
+}
+
+prebuilt_usr_keylayout {
+    name: "mtk-tpd.kl",
+    src: "keylayout/mtk-tpd.kl",
+    product_specific: true,
+}

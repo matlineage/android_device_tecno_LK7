@@ -244,6 +244,14 @@ can only do that while the phone still has the stock system_ext. Everything else
 - **Make sure normal and emergency calling still work** before relying on the phone.
 - Video calls are off; they need more stock libraries (`vtservice`).
 
+### Tap to wake
+
+Off by default, the switch is in the display settings. The touch driver detects the double
+tap and sends key 198, which `taptowake/keylayout/mtk-tpd.kl` maps to wake up. The app in
+`taptowake/` passes the setting to `/proc/gesture_function` (`cc1` on, `cc2` off). The
+driver only looks at it when the screen turns off. The gesture was tested, the switch and
+waking the screen were not yet.
+
 ### LED matrix
 
 `matrix/` is a small app for the lights on the back, in Settings > System > LED matrix.

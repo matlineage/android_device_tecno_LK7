@@ -74,6 +74,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     LK7Aperture \
     LK7FrameworksRes \
+    LK7SettingsProvider \
     LK7SystemUI
 
 # Recovery
@@ -94,6 +95,10 @@ VENDOR_SECURITY_PATCH := 2026-11-05
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/mediatek
+
+# Tap to wake
+PRODUCT_PACKAGES += \
+    LK7TapToWake
 
 # VNDK: the stock vendor image is linked against the v34 VNDK
 PRODUCT_EXTRA_VNDK_VERSIONS := 34

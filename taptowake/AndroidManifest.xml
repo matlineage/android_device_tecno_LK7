@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.lk7.taptowake"
+    android:sharedUserId="android.uid.system">
+
+    <application
+        android:name=".TapToWakeApp"
+        android:directBootAware="true"
+        android:label="LK7TapToWake"
+        android:persistent="true" />
+</manifest>
