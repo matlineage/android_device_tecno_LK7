@@ -34,6 +34,7 @@ All of this was tested in a DSU, with the stock kernel and vendor.
 | Camera button | not tested in a build yet | key layout and overlay, see [Camera button](#camera-button) |
 | Bluetooth headsets | music and calls work | the profile switches from stock `/system` in `product.prop`; Android leaves them off by default |
 | Wi-Fi and hotspot | work | |
+| IR blaster | works | nothing, any remote app that supports a built-in IR blaster |
 | LED matrix | works | the app in `matrix/`, see [LED matrix](#led-matrix) |
 | GPS | works | uses GPS, Galileo and BeiDou; first position in about 9 seconds |
 | NFC | detects cards | without an app for the card Android shows nothing |
