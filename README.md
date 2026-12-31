@@ -32,10 +32,12 @@ All of this was tested in a DSU, with the stock kernel and vendor.
 | Call volume | works | `MtkInCallService` and 15 volume steps, see [Call volume](#call-volume) |
 | Tap to wake | works | small app and key layout, see [Tap to wake](#tap-to-wake) |
 | Bluetooth headsets | music and calls work | the profile switches from stock `/system` in `product.prop`; Android leaves them off by default |
+| Wi-Fi and hotspot | work | |
+| LED matrix | works | the app in `matrix/`, see [LED matrix](#led-matrix) |
+| Auto-rotate, automatic brightness, screen off at the ear | work | |
 
-Not tested yet: VoWiFi, emergency calls, Wi-Fi, GPS, NFC, the LED matrix app in Lineage,
-and everything that needs a real install (boot images, recovery, OTA updates). Video calls
-are off.
+Not tested yet: GPS, NFC, VoWiFi, emergency calls, and everything that needs a real install
+(boot images, recovery, OTA updates). Video calls are off.
 
 ## How it works
 
