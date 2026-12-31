@@ -11,11 +11,31 @@
 **Status: builds, and the system side boots.** The built system, system_ext and product
 images have run as a DSU on top of stock, with mobile data, all three cameras,
 fingerprint unlock and VoLTE. The boot images, recovery and a real install have never been
-tried.
+tried. See [What works](#what-works).
 
 > **This tree needs patches in other projects.** They are not part of LineageOS, and
 > `repo sync` does not apply them. Without them the build finishes normally, but
 > fingerprint does not work. See step 2 of [Build](#build).
+
+## What works
+
+All of this was tested in a DSU, with the stock kernel and vendor.
+
+| Feature | State | What it needed |
+|---|---|---|
+| Mobile data (LTE, 5G) | works | |
+| Cameras | all three work | `vendor.camera.tran.nums=1`, or the ultrawide stays hidden |
+| Fingerprint unlock | works, screen on only | source patch, see [Fingerprint](#fingerprint) |
+| Fingerprint icon and lock screen | works | icon size and text position in `overlay/LK7SystemUI`; a patch hides the circle until a fingerprint is set up |
+| VoLTE calls and SMS | work in both directions | MediaTek's IMS apps and source patches, see [VoLTE](#volte-and-vowifi) |
+| VoLTE on XL Axiata | works | carrier overlay, Lineage does not offer it there by default |
+| Call volume | works | `MtkInCallService` and 15 volume steps, see [Call volume](#call-volume) |
+| Tap to wake | works | small app and key layout, see [Tap to wake](#tap-to-wake) |
+| Bluetooth headsets | **no audio**, they pair but show up under other devices | the A2DP and headset profiles are not switched on; being fixed |
+
+Not tested yet: VoWiFi, emergency calls, Wi-Fi, GPS, NFC, the LED matrix app in Lineage,
+and everything that needs a real install (boot images, recovery, OTA updates). Video calls
+are off.
 
 ## How it works
 
@@ -219,7 +239,8 @@ a fingerprint is set up. Android always draws it on phones with an under-display
 
 Calls were very quiet at full volume. The stock audio HAL takes the call volume level as a
 separate message, which plain Lineage does not send. `MtkInCallService` from
-`hardware/mediatek` sends it, which should fix this; not tested yet. If calls are still quiet, check `adb logcat -s MtkInCallService` during a call.
+`hardware/mediatek` sends it, which fixed this. If calls are quiet, check
+`adb logcat -s MtkInCallService` during a call.
 
 ### VoLTE and VoWiFi
 
@@ -249,8 +270,7 @@ can only do that while the phone still has the stock system_ext. Everything else
 Off by default, the switch is in the display settings. The touch driver detects the double
 tap and sends key 198, which `taptowake/keylayout/mtk-tpd.kl` maps to wake up. The app in
 `taptowake/` passes the setting to `/proc/gesture_function` (`cc1` on, `cc2` off). The
-driver only looks at it when the screen turns off. The gesture was tested, the switch and
-waking the screen were not yet.
+driver only looks at it when the screen turns off.
 
 ### LED matrix
 
