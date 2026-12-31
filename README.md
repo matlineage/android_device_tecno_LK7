@@ -8,9 +8,14 @@
 | Stock base | `LK7-16.3.0.165SP09(OP006PF001AZ)`, vendor is Android 14 (API 34) |
 | Kernel | stock GKI `6.1.157-android14-11` |
 
-**Status: never built, never booted.** Written from the stock images and a phone
-running the Lineage 24.0 GSI. That GSI boots on this vendor and kernel with
-SELinux enforcing, which is why the port targets 24.0 and not 23.2.
+**Status: builds, and the system side boots.** The built system, system_ext and product
+images have run as a DSU on top of stock, with mobile data and all three cameras. The
+boot images, recovery and a real install have never been tried. Fingerprint and VoLTE
+have never run either.
+
+> **This tree needs patches in other projects.** They are not part of LineageOS, and
+> `repo sync` does not apply them. Without them the build finishes normally, but
+> fingerprint does not work. See step 2 of [Build](#build).
 
 ## How it works
 
@@ -39,9 +44,20 @@ Things that follow from that:
        repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs
        repo sync
 
-2. Apply the source patches for VoLTE. Run this again after every `repo sync`.
+2. **Apply the source patches, and do it again after every `repo sync`.**
 
+       device/tecno/LK7/patches/apply.sh fingerprint
        device/tecno/LK7/patches/apply.sh ims
+
+   | Patches | Needed for | Changes | Without them |
+   |---|---|---|---|
+   | `fingerprint` | under-display fingerprint | `frameworks/base` | builds with a warning, fingerprint does not work |
+   | `ims` | VoLTE, VoWiFi | `frameworks/base`, `build/soong` | set `LK7_WITH_IMS=false`, see below |
+
+   The script skips patches that are already applied and stops with an error if one no
+   longer fits. They are written for LineageOS 24.0; other ROMs may need them adjusted.
+   They are left as uncommitted changes, so `repo sync` can drop them or refuse to
+   update those projects.
 
 3. Get the stock images into `vendor/tecno/LK7`. Without arguments the script asks
    where to take them from. It needs `erofs-utils` 1.5 or newer.
@@ -65,8 +81,8 @@ Things that follow from that:
        mka bacon
 
 VoLTE and VoWiFi are included by default and have never run. For the very first build
-it is safer to leave them out: `export LK7_WITH_IMS=false` before `breakfast`. Step 2 is
-not needed then, and `extract-blobs.py --no-ims` works without `erofs-utils`.
+it is safer to leave them out: `export LK7_WITH_IMS=false` before `breakfast`. The `ims`
+patches are not needed then, and `extract-blobs.py --no-ims` works without `erofs-utils`.
 
 ## Flash
 
@@ -139,17 +155,14 @@ first OTA, slot a needs the same firmware as slot b (`lk`, `tee`, `modem`, `scp`
 
 ## After the first boot
 
-Fingerprint and VoLTE are written from the stock code and have never run. Get a build
-to boot without them, then add one at a time.
-
-`patches/apply.sh` changes other projects in the source tree. Run it again after a
-`repo sync`; it skips what is already applied and stops if a patch no longer fits.
+Fingerprint and VoLTE are written from the stock code and have never run. If a build with
+them does not boot, leave them out and add one at a time. Both need the patches from
+step 2 of [Build](#build).
 
 ### Fingerprint
 
-    device/tecno/LK7/patches/apply.sh fingerprint
-
-Then rebuild. The patch changes only `frameworks/base`, and does nothing on phones
+If the build printed `LK7: the fingerprint patch is not applied`, do step 2 of
+[Build](#build) and rebuild. The patch changes only `frameworks/base`, and does nothing on phones
 without the Transsion fingerprint HAL. The stock HAL claims an unknown sensor type and
 ignores Android's under-display calls, so the patch (`TranUdfps.java`):
 
@@ -196,7 +209,7 @@ The stock animations for music, games and the camera countdown are not used.
 
 ## Expected gaps
 
-- **Fingerprint** needs extra steps, see above.
+- **Fingerprint** needs a source patch, see step 2 of [Build](#build).
 - **Transsion camera and audio extras.** The HALs are in vendor, but nothing in
   Lineage uses them.
 - **Always-on display.** Stock uses its own app; the overlay points doze back at

@@ -42,6 +42,12 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
 # Enable project quotas and casefolding for emulated storage without sdcardfs
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
+# Fingerprint needs a patch in frameworks/base, see README.md
+ifeq ($(wildcard frameworks/base/services/core/java/com/android/server/biometrics/sensors/fingerprint/TranUdfps.java),)
+$(warning LK7: the fingerprint patch is not applied, fingerprint will not work.)
+$(warning LK7: run device/tecno/LK7/patches/apply.sh fingerprint, see README.md)
+endif
+
 # IMS (VoLTE, VoWiFi), see README.md. LK7_WITH_IMS=false in the environment
 # builds without it.
 LK7_WITH_IMS ?= true
