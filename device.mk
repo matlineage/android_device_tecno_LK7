@@ -29,6 +29,10 @@ PRODUCT_PACKAGES += \
 BOARD_SHIPPING_API_LEVEL := 34
 PRODUCT_SHIPPING_API_LEVEL := 34
 
+# Audio. Sends the call volume level to the stock audio HAL, see README.md
+PRODUCT_PACKAGES += \
+    MtkInCallService
+
 # Boot animation
 TARGET_SCREEN_WIDTH := 1208
 TARGET_SCREEN_HEIGHT := 2644

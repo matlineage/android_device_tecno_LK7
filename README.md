@@ -213,6 +213,12 @@ messages while pressing. Unlocking with the screen off is not enabled.
 
 `overlay/LK7SystemUI` sets the size of the icon and moves the lock screen text below it.
 
+### Call volume
+
+Calls were very quiet at full volume. The stock audio HAL takes the call volume level as a
+separate message, which plain Lineage does not send. `MtkInCallService` from
+`hardware/mediatek` sends it, which should fix this; not tested yet. If calls are still quiet, check `adb logcat -s MtkInCallService` during a call.
+
 ### VoLTE and VoWiFi
 
 On by default. Outgoing VoLTE calls and SMS over IMS work, tested with one carrier.

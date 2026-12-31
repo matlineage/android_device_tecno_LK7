@@ -1,3 +1,6 @@
+# Audio. The stock HAL has 15 call volume steps, MtkInCallService assumes 7.
+ro.config.vc_call_vol_steps=15
+
 # Bluetooth (from stock /product and /tr_product)
 bluetooth.profile.bap.broadcast.assist.enabled=true
 bluetooth.profile.bap.broadcast.source.enabled=true
