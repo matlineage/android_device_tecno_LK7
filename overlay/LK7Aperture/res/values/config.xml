@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Camera 2 is the ultrawide. 3 and 4 combine it with the main camera and stay
+         ignored. Needs vendor.camera.tran.nums=1, see product.prop. -->
+    <bool name="config_enableAuxCameras">true</bool>
+</resources>

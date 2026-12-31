@@ -8,6 +8,10 @@ bluetooth.profile.hap.client.enabled=true
 bluetooth.profile.mcp.server.enabled=true
 bluetooth.profile.vcp.controller.enabled=true
 
+# Camera. Without this the stock HAL only lists the first two cameras and hides the
+# ultrawide. Stock sets it in /system/build.prop.
+vendor.camera.tran.nums=1
+
 # Codec2 / vold behaviour the Lineage GSI uses on this vendor image
 debug.codec2.bqpool_dealloc_after_stop=1
 ro.crypto.metadata_init_delete_all_keys.enabled=false

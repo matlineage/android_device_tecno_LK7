@@ -62,6 +62,7 @@ PRODUCT_PACKAGES += \
 
 # Overlays
 PRODUCT_PACKAGES += \
+    LK7Aperture \
     LK7FrameworksRes
 
 # Recovery
