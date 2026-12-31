@@ -113,6 +113,19 @@ VoLTE and VoWiFi are included by default. To leave them out, run
 `export LK7_WITH_IMS=false` before `breakfast`. The `ims` patches are not needed then, and
 `extract-blobs.py --no-ims` works without `erofs-utils`.
 
+### Google apps
+
+Optional, not tested in a build yet. Stock recovery only takes zips signed by Tecno, so a GApps
+zip cannot be flashed the usual way. Build [MindTheGapps](https://gitlab.com/MindTheGapps/vendor_gapps)
+into the image instead:
+
+    cp device/tecno/LK7/local_manifests/gapps.xml .repo/local_manifests/
+    repo sync -c vendor/gapps
+
+Then build as above. `device.mk` includes them when `vendor/gapps` exists; run
+`export LK7_WITH_GAPPS=false` before `breakfast` to leave them out. Wipe data after flashing the first
+build that has them. Google's apps are proprietary, so do not share these builds.
+
 ## Flash
 
 This wipes the phone. It needs an unlocked bootloader and `fastboot`. Tested on one phone, with
