@@ -31,12 +31,11 @@ class PreviewView extends View {
         final float left = (getWidth() - cell * Animation.SIZE) / 2;
         final float top = (getHeight() - cell * Animation.SIZE) / 2;
         for (int i = 0; i < mPixels.length; i++) {
-            final int x = i % Animation.SIZE;
-            final int y = i / Animation.SIZE;
-            // The matrix is round, there is no LED in the corners
-            if (Math.hypot(x - Animation.CENTER, y - Animation.CENTER) > 7.4) {
+            if (!Animation.hasLed(i)) {
                 continue;
             }
+            final int x = i % Animation.SIZE;
+            final int y = i / Animation.SIZE;
             final int light = 30 + (mPixels[i] & 0xff) * 225 / 255;
             mPaint.setColor(Color.rgb(light, light, light));
             canvas.drawCircle(left + (x + 0.5f) * cell, top + (y + 0.5f) * cell,

@@ -5,10 +5,17 @@
 -->
 <resources>
     <string name="app_name">Matrix demo</string>
+    <string name="viewfinder_name">Matrix viewfinder</string>
     <string name="next">Tap for the next animation</string>
     <string name="playing">Look at the back of the phone</string>
     <string name="busy">Another app is using the matrix</string>
     <string name="lost">Connection lost</string>
     <string name="no_permission">No permission, showing the preview only</string>
     <string name="no_matrix">No LED matrix, showing the preview only</string>
+    <string name="take_photo">Tap or press a volume key to take a photo</string>
+    <string name="switch_camera">Switch camera</string>
+    <string name="photo_saved">Saved in Pictures</string>
+    <string name="photo_failed">Could not save the photo</string>
+    <string name="camera_failed">The camera does not work, or another app uses it</string>
+    <string name="no_camera_permission">No permission to use the camera</string>
 </resources>

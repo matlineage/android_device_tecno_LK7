@@ -6,18 +6,11 @@
 package org.lineageos.lk7.matrixdemo;
 
 import android.app.Activity;
-import android.content.ComponentName;
-import android.content.Context;
-import android.content.Intent;
-import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.IBinder;
 import android.os.Looper;
-import android.os.RemoteException;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.ViewGroup.LayoutParams;
@@ -25,44 +18,18 @@ import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.lineageos.lk7.matrix.IMatrixService;
-import org.lineageos.lk7.matrix.IMatrixSession;
-
 /** Plays animations on the LED matrix while it is open. Tap for the next one. */
 public class DemoActivity extends Activity {
-    private static final String MATRIX_PACKAGE = "org.lineageos.lk7.matrix";
-    private static final String PERMISSION = MATRIX_PACKAGE + ".permission.DRAW";
     private static final long FRAME_MS = 33;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
-    private final IBinder mToken = new Binder();
     private final Runnable mNextFrame = this::drawFrame;
 
+    private MatrixConnection mMatrix;
     private PreviewView mPreview;
     private TextView mTitle;
     private TextView mStatus;
     private Animation mAnimation = Animation.FIREWORKS;
-    private IMatrixSession mSession;
-    private boolean mBound;
-
-    private final ServiceConnection mConnection = new ServiceConnection() {
-        @Override
-        public void onServiceConnected(ComponentName name, IBinder binder) {
-            try {
-                mSession = IMatrixService.Stub.asInterface(binder).open(mToken);
-                mStatus.setText(mSession != null
-                        ? R.string.playing : R.string.busy);
-            } catch (RemoteException e) {
-                mSession = null;
-            }
-        }
-
-        @Override
-        public void onServiceDisconnected(ComponentName name) {
-            mSession = null;
-            mStatus.setText(R.string.lost);
-        }
-    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,9 +56,10 @@ public class DemoActivity extends Activity {
         });
         mTitle.setText(mAnimation.title);
         setContentView(layout);
+        mMatrix = new MatrixConnection(this, mStatus::setText);
 
-        if (checkSelfPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[] {PERMISSION}, 0);
+        if (checkSelfPermission(MatrixConnection.PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {MatrixConnection.PERMISSION}, 0);
         }
     }
 
@@ -99,9 +67,7 @@ public class DemoActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (!mBound) {
-            connect();
-        }
+        mMatrix.open();
         mHandler.removeCallbacks(mNextFrame);
         mHandler.post(mNextFrame);
     }
@@ -109,45 +75,14 @@ public class DemoActivity extends Activity {
     @Override
     protected void onStop() {
         mHandler.removeCallbacks(mNextFrame);
-        if (mSession != null) {
-            try {
-                mSession.close();
-            } catch (RemoteException e) {
-                // Nothing to close
-            }
-            mSession = null;
-        }
-        if (mBound) {
-            unbindService(mConnection);
-            mBound = false;
-        }
+        mMatrix.close();
         super.onStop();
-    }
-
-    private void connect() {
-        if (checkSelfPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) {
-            mStatus.setText(R.string.no_permission);
-            return;
-        }
-        final Intent intent = new Intent()
-                .setClassName(MATRIX_PACKAGE, MATRIX_PACKAGE + ".LiveService");
-        mBound = bindService(intent, mConnection, Context.BIND_AUTO_CREATE);
-        if (!mBound) {
-            unbindService(mConnection);
-            mStatus.setText(R.string.no_matrix);
-        }
     }
 
     private void drawFrame() {
         final byte[] pixels = mAnimation.frame(SystemClock.uptimeMillis() / 1000.0);
         mPreview.show(pixels);
-        if (mSession != null) {
-            try {
-                mSession.draw(pixels);
-            } catch (RemoteException e) {
-                mSession = null;
-            }
-        }
+        mMatrix.draw(pixels);
         mHandler.postDelayed(mNextFrame, FRAME_MS);
     }
 

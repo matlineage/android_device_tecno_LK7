@@ -118,6 +118,11 @@ enum Animation {
         this.title = title;
     }
 
+    /** The matrix is round, there is no LED in the corners. */
+    static boolean hasLed(int position) {
+        return Math.hypot(position % SIZE - CENTER, position / SIZE - CENTER) < 7.4;
+    }
+
     /** Fills in brightness values, where 0 is off and 1 or more is fully on. */
     abstract void render(double time, double[] out);
 

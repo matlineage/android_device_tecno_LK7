@@ -6,6 +6,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lineageos.lk7.matrixdemo">
 
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="org.lineageos.lk7.matrix.permission.DRAW" />
 
     <!-- Needed to see the service in another app -->
@@ -20,6 +21,18 @@
             android:name=".DemoActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ViewfinderActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="true"
+            android:label="@string/viewfinder_name"
+            android:screenOrientation="portrait"
+            android:taskAffinity="org.lineageos.lk7.matrixdemo.viewfinder">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

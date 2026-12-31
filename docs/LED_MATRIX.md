@@ -14,8 +14,11 @@ Contents: [Drawing from your own app](#drawing-from-your-own-app) ·
 The LK7Matrix app in this device tree lets any app draw, once the user allows it. You
 send a 15x15 picture as often as you like; nothing is written to storage.
 
-`matrix/demo` is a complete example with a few animations. `Animation.java` is the
-part to play with. Build it in the Lineage tree, it is not part of the ROM:
+`matrix/demo` is a complete example with two apps. **Matrix demo** plays a few animations;
+`Animation.java` is the part to play with. **Matrix viewfinder** shows the camera on the
+matrix, so you can see yourself while the back camera points at you, and takes photos after
+a countdown. `MatrixConnection.java` does the steps below for both. Build it in the Lineage
+tree, it is not part of the ROM:
 
     m LK7MatrixDemo
     adb install out/target/product/LK7/system/app/LK7MatrixDemo/LK7MatrixDemo.apk
@@ -176,6 +179,4 @@ small test program:
 - Effects 18, 42 and 48, and turning them off.
 - Live frames: a letter F shows upright and not mirrored. The HAL took 9 ms per frame and
   accepted 92 per second. How many of those the LEDs really show is not known.
-
-LK7Matrix and the demo app have not run on a phone yet. Their logic was tested on a
-computer with a simulated HAL.
+- LK7Matrix in Lineage 24.0, run as a DSU, and Matrix viewfinder with both cameras.
