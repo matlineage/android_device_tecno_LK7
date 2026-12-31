@@ -12,9 +12,9 @@ Nothing changes unless the HAL has the Transsion extension and
 config_udfps_sensor_props is set.
 ---
  .../biometrics/sensors/SensorOverlays.java    |   4 +
- .../sensors/fingerprint/TranUdfps.java        | 275 ++++++++++++++++++
+ .../sensors/fingerprint/TranUdfps.java        | 276 ++++++++++++++++++
  .../fingerprint/aidl/FingerprintProvider.java |   4 +
- 3 files changed, 283 insertions(+)
+ 3 files changed, 284 insertions(+)
  create mode 100644 services/core/java/com/android/server/biometrics/sensors/fingerprint/TranUdfps.java
 
 diff --git a/services/core/java/com/android/server/biometrics/sensors/SensorOverlays.java b/services/core/java/com/android/server/biometrics/sensors/SensorOverlays.java
@@ -51,7 +51,7 @@ new file mode 100644
 index 0000000..4da70d3
 --- /dev/null
 +++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/TranUdfps.java
-@@ -0,0 +1,275 @@
+@@ -0,0 +1,276 @@
 +/*
 + * SPDX-FileCopyrightText: The LineageOS Project
 + * SPDX-License-Identifier: Apache-2.0
@@ -280,10 +280,11 @@ index 0000000..4da70d3
 +        try {
 +            mSurfaceControl = new SurfaceControl.Builder()
 +                    .setName(HBM_LAYER_NAME)
++                    // Replaces all flags, keep it before the calls that add some
++                    .setFlags(SurfaceControl.SKIP_SCREENSHOT)
 +                    .setCallsite(TAG)
 +                    .setBLASTLayer()
 +                    .setFormat(PixelFormat.RGBA_8888)
-+                    .setFlags(SurfaceControl.SKIP_SCREENSHOT, SurfaceControl.SKIP_SCREENSHOT)
 +                    .setHidden(true)
 +                    .build();
 +            mBufferQueue = new BLASTBufferQueue(HBM_LAYER_NAME, true /* updateDestinationFrame */);
