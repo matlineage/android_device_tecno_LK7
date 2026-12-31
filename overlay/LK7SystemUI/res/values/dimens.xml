@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Size of a pixel in micrometres (428.69 dpi). Sets the size of the under-display
+         fingerprint icon, which is drawn wrong without it. -->
+    <item name="pixel_pitch" format="float" type="dimen">59.25</item>
+
+    <!-- Default is 32dp, which puts the lock screen text behind the fingerprint icon -->
+    <dimen name="keyguard_indication_margin_bottom">8dp</dimen>
+</resources>
