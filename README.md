@@ -8,10 +8,10 @@
 | Stock base | `LK7-16.3.0.165SP09(OP006PF001AZ)`, vendor is Android 14 (API 34) |
 | Kernel | stock GKI `6.1.157-android14-11` |
 
-**Status: builds, and the system side boots.** The built system, system_ext and product
-images have run as a DSU on top of stock, with mobile data, all three cameras,
-fingerprint unlock and VoLTE. The boot images, recovery and a real install have never been
-tried. See [What works](#what-works).
+**Status: installed on a phone and running.** system, system_ext and product are flashed to
+slot b, and the phone starts and restarts normally. Kernel, boot images, recovery, vendor and
+firmware are still stock. The boot images and recovery from this tree have never been tried.
+See [What works](#what-works).
 
 > **This tree needs patches in other projects.** They are not part of LineageOS, and
 > `repo sync` does not apply them. Without them the build finishes normally, but
@@ -19,7 +19,8 @@ tried. See [What works](#what-works).
 
 ## What works
 
-All of this was tested in a DSU, with the stock kernel and vendor.
+With the stock kernel, vendor and recovery. The volume keys and the camera button were tested on
+a real install, the rest in a DSU with the same system side.
 
 | Feature | State | What it needed |
 |---|---|---|
@@ -31,7 +32,7 @@ All of this was tested in a DSU, with the stock kernel and vendor.
 | VoLTE on XL Axiata | works | carrier overlay, Lineage does not offer it there by default |
 | Call volume | works | `MtkInCallService` and 15 volume steps, see [Call volume](#call-volume) |
 | Tap to wake | works | small app and key layout, see [Tap to wake](#tap-to-wake) |
-| Camera button | not tested in a build yet | key layout and overlay, see [Camera button](#camera-button) |
+| Camera button | works | key layout and overlay, see [Camera button](#camera-button) |
 | Bluetooth headsets | music and calls work | the profile switches from stock `/system` in `product.prop`; Android leaves them off by default |
 | Wi-Fi and hotspot | work | |
 | IR blaster | works | nothing, any remote app that supports a built-in IR blaster |
@@ -40,8 +41,7 @@ All of this was tested in a DSU, with the stock kernel and vendor.
 | NFC | detects cards | without an app for the card Android shows nothing |
 | Auto-rotate, automatic brightness, screen off at the ear | work | |
 
-Not tested yet: emergency calls, and everything that needs a real install (boot images,
-recovery, OTA updates). Video calls are off.
+Not tested yet: emergency calls, the boot images and recovery from this tree, and OTA updates. Video calls are off.
 
 VoWiFi and NFC payments are not tested either, and I don't plan to, because I don't use
 them. Reports are welcome.
@@ -115,66 +115,79 @@ VoLTE and VoWiFi are included by default. To leave them out, run
 
 ## Flash
 
-This wipes the phone. It needs an unlocked bootloader and `fastboot`.
+This wipes the phone. It needs an unlocked bootloader and `fastboot`. Tested on one phone, with
+the stock base listed at the top already on slot b.
 
-> **Test your way back before you flash anything.** This phone has no button combination
-> for fastboot. Volume Up + Power opens recovery, and fastboot is reached from its menu
-> or with `adb reboot bootloader`. Recovery itself runs from `boot`, `init_boot` and
-> `vendor_boot`, so if one of those is broken on slot b, the only known way back is the
-> recovery on slot a. See [Slot a as a way back](#slot-a-as-a-way-back). Running the system
-> images as a DSU does not touch these partitions.
+Only `system`, `system_ext`, `product` and one flag in `vbmeta` change. Kernel, recovery, vendor
+and firmware stay stock, so stock recovery and fastbootd keep working if Lineage does not start.
 
-Read first:
+> **There is no button combination for fastboot.** Volume Up + Power opens recovery, and
+> fastboot is reached from its menu or with `adb reboot bootloader`. Test
+> [slot a as a way back](#slot-a-as-a-way-back) before you flash anything.
 
-- Keep the full dump somewhere safe. It is the way back.
-- **Install to slot b, and leave slot a alone.** Slot a has older stock firmware. Its
-  recovery works and is your way back, but its Android does not start: its partition table
-  points at the same data in super as slot b, with checksums for an older version.
-- **While slot a is active, do not use fastbootd, flash or delete partitions, or turn off
-  verification.** You would be changing slot b's data.
+- Back up all partitions first, and keep a copy on another disk. `nvram`, `nvdata`, `persist`,
+  `protect1/2` and `proinfo` exist only once for each phone.
+- Never run `fastboot flashing lock` with changed images. It can brick the phone.
+- Install to slot b and leave slot a alone. Its partition table points at the same data in super
+  as slot b, with checksums for an older version, so its Android does not start.
+- While slot a is active, do not use fastbootd, flash or delete partitions, or turn off
+  verification. You would be changing slot b's data.
 - Do not use `adb sideload` and do not install stock updates: they write to slot a.
-- super is full. The leftover `*-cow` partitions and the big `tr_*` ones must go
-  before Lineage fits. That leaves about 12 GiB for system, system_ext and product.
-- If the phone currently runs a GSI through DSU, `gsi wipe` below removes it. Without
-  that the phone could try to start the old GSI.
 
-`vendor`, `odm`, the `*_dlkm` partitions, `boot` and `dtbo` are already on the
-phone if it runs the firmware above, so they are not flashed here.
+### 1. Turn verification off
 
-    cd out/target/product/LK7
+Make a copy of the stock `vbmeta_b` with flags 3 (verity and verification off):
 
-    # bootloader fastboot
+    python3 - vbmeta_b.img vbmeta_b-off.img <<'EOF'
+    import sys
+    d = bytearray(open(sys.argv[1], 'rb').read())
+    assert d[:4] == b'AVB0'
+    d[123] = 3
+    open(sys.argv[2], 'wb').write(d)
+    EOF
+
+`fastboot --disable-verity --disable-verification` does the same, but one version of fastboot
+failed on it with "Failed to find AVB_MAGIC at offset: 0".
+
     adb reboot bootloader
     fastboot getvar current-slot                  # must say b
     fastboot set_active b                         # turns the fallback to slot a on
-    fastboot flash init_boot_b init_boot.img
-    fastboot flash vendor_boot_b vendor_boot.img
-    fastboot flash vbmeta_b vbmeta.img
-    fastboot flash vbmeta_system_b vbmeta_system.img
-    fastboot flash vbmeta_vendor_b vbmeta_vendor.img
-    fastboot reboot fastboot
+    fastboot flash vbmeta_b vbmeta_b-off.img
+    fastboot reboot
 
-    # fastbootd, now running from Lineage recovery
+Stock does not start with its old data after this. Recovery says "Can't load Android system";
+choose "Factory data reset". Let stock start to its setup screen once. That shows that
+the change works, and it marks slot b as good, so the bootloader stops counting its starts.
+
+### 2. Install
+
+Open recovery with Volume Up + Power and choose "Reboot to bootloader". Do not run
+`set_active b` again here.
+
+    fastboot getvar current-slot                  # must say b
+    fastboot getvar slot-successful:b             # must say yes
+    fastboot reboot fastboot
     fastboot getvar is-userspace                  # must say yes
-    fastboot gsi wipe                             # only if a GSI is installed via DSU
+    fastboot gsi wipe                             # "No GSI is installed" is fine
+
     for p in system system_ext product vendor odm odm_dlkm system_dlkm; do
         fastboot delete-logical-partition ${p}_b-cow
     done
-    for p in tr_product tr_region tr_preload tr_carrier tr_company tr_overlayfs tr_misc; do
-        fastboot delete-logical-partition ${p}_b
-    done
+
+    cd out/target/product/LK7
     fastboot flash system_b system.img
     fastboot flash system_ext_b system_ext.img
     fastboot flash product_b product.img
     fastboot reboot recovery
 
-    # Lineage recovery: Factory reset > Format data, then reboot
+The `-cow` partitions are leftovers of an old stock update; without deleting them Lineage does
+not fit. The `tr_*` partitions can stay. In recovery choose "Wipe data/factory reset", then
+"Reboot system now".
 
-If fastbootd does not come up after `fastboot reboot fastboot`, the new
-vendor_boot is the suspect. Get back to the bootloader, through slot a if needed, and flash
-`vendor/tecno/LK7/stock/vendor_boot.img` and `stock/init_boot.img`. Stock fastbootd
-can do the rest, and the system partitions can be tried with the stock ramdisks.
-`tr_manifest_b` has to stay in that case, the stock fstab cannot boot without it.
+### Installing a newer build
+
+Go to fastbootd as in step 2, flash the same three images and run `fastboot reboot`. No wipe should
+be needed. Not tested yet.
 
 ### Slot a as a way back
 
@@ -195,24 +208,36 @@ bootloader", not "Reboot system", and never accept a factory reset. Then go back
     fastboot set_active b                         # must say OKAY
     fastboot reboot
 
-According to the stock bootloader's code, the phone also switches to slot a by itself when
-slot b fails to start about 7 times. **That automatic switch has not been tested.** It needs
-two things:
+The phone also switches to slot a by itself when slot b keeps failing. This was tested: after
+`fastboot set_active b` slot b has 7 tries, every start uses one, also a start into fastboot or
+recovery, and the next start after 0 goes to slot a.
 
-- Slot a was made active once, as above. Before that it is disabled.
-- `fastboot set_active b` was run after the last normal start of Android. Android marks
-  the slot as good each time it starts, and a slot marked as good never falls back. Run
-  it again right before flashing `boot`, `init_boot` or `vendor_boot`.
+- Android marks the slot as good each time it starts normally. A slot marked as good is not
+  counted and never falls back. Run `fastboot set_active b` again right before flashing
+  `vbmeta`, `boot`, `init_boot` or `vendor_boot`.
+- `fastboot getvar` shows the values from when fastboot started. Run `fastboot reboot bootloader`
+  to see new ones.
+- Android on slot a does not start, and its restarts use up slot a's tries too. Refill both with
+  `fastboot set_active a`, then `fastboot set_active b`.
+- Do not let both slots run out. By the code the phone then only opens recovery, and may not get
+  back to fastboot from there. Not tested.
 
 ### Back to stock
 
-From the bootloader, with the files of the original dump:
+Not tested yet. Take the stock images out of the dump, and check that they are complete:
 
-    for p in boot init_boot vendor_boot dtbo vbmeta vbmeta_system vbmeta_vendor; do
-        fastboot flash ${p}_b ${p}_b.img
-    done
-    fastboot flash super super.img      # 15 GB, takes a while; untested on this phone
-    fastboot -w
+    for p in system_b system_ext_b product_b; do lpunpack --slot=1 -p $p super.img .; done
+
+Then from the bootloader:
+
+    fastboot getvar current-slot                  # must say b
+    fastboot reboot fastboot
+    fastboot flash system_b system_b.img
+    fastboot flash system_ext_b system_ext_b.img
+    fastboot flash product_b product_b.img
+    fastboot reboot bootloader
+    fastboot flash vbmeta_b vbmeta_b.img          # the unchanged one
+    fastboot reboot recovery                      # wipe data, then reboot
 
 ### OTA updates
 
@@ -333,5 +358,5 @@ The stock animations for music, games and the camera countdown are not used.
 
 - `adb logcat` works early on userdebug builds. For a bootloop, check
   `/sys/fs/pstore` from recovery.
-- Bootloader logo only: suspect vendor_boot or init_boot.
+- Bootloader logo only: suspect vbmeta, or vendor_boot and init_boot if you replaced them.
 - Lineage animation forever: suspect system or HAL problems, get a logcat.
