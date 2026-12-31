@@ -127,8 +127,11 @@ This wipes the phone. It needs an unlocked bootloader and `fastboot`.
 Read first:
 
 - Keep the full dump somewhere safe. It is the way back.
-- **Install to slot b, and leave slot a alone.** Slot a has older stock firmware and no
-  Android to start, but its recovery works and is your way back.
+- **Install to slot b, and leave slot a alone.** Slot a has older stock firmware. Its
+  recovery works and is your way back, but its Android does not start: its partition table
+  points at the same data in super as slot b, with checksums for an older version.
+- **While slot a is active, do not use fastbootd, flash or delete partitions, or turn off
+  verification.** You would be changing slot b's data.
 - Do not use `adb sideload` and do not install stock updates: they write to slot a.
 - super is full. The leftover `*-cow` partitions and the big `tr_*` ones must go
   before Lineage fits. That leaves about 12 GiB for system, system_ext and product.
