@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-# Applies the source patches of one feature. Usage: apply.sh fingerprint|ims
+# Applies the source patches of one feature. Usage: apply.sh fingerprint|ims|camera
 # Patches that are already applied are skipped. "repo sync" may drop them, run
 # this again after syncing.
 
@@ -12,10 +12,13 @@ set -eu
 PATCHES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOP="${TOP:-$(cd "$PATCHES/../../../.." && pwd)}"
 
-if [ $# -ne 1 ] || { [ "$1" != fingerprint ] && [ "$1" != ims ]; }; then
-    echo "Usage: $0 fingerprint|ims" >&2
-    exit 1
-fi
+case "$*" in
+    fingerprint|ims|camera) ;;
+    *)
+        echo "Usage: $0 fingerprint|ims|camera" >&2
+        exit 1
+        ;;
+esac
 if [ ! -f "$TOP/build/envsetup.sh" ]; then
     echo "ERROR: $TOP is not an Android source tree" >&2
     exit 1

@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LK7 <lk7@localhost>
+Date: Fri, 1 Jan 2027 07:41:10 +0700
+Subject: [PATCH] camera2: Accept complete outputs in finalizeOutputConfigs
+ again
+
+With the seamless_transitions flag, every output passed to
+finalizeOutputConfigurations() is compared as if it were deferred. An output
+that had its surface from the start, such as an ImageReader, then never
+matches, and the call fails with "Deferred config is not part of this
+session". Before the flag this worked.
+
+Tecno's camera app passes all outputs of the session. After the error it keeps
+the old session when it switches to video, and the preview freezes. Accept
+outputs that are equal to the configured ones too, like the code without the
+flag does. The camera service already ignores surfaces it knows.
+---
+ core/java/android/hardware/camera2/impl/CameraDeviceImpl.java | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/core/java/android/hardware/camera2/impl/CameraDeviceImpl.java b/core/java/android/hardware/camera2/impl/CameraDeviceImpl.java
+index c064035..03ea0e3 100644
+--- a/core/java/android/hardware/camera2/impl/CameraDeviceImpl.java
++++ b/core/java/android/hardware/camera2/impl/CameraDeviceImpl.java
+@@ -1536,7 +1536,9 @@ public class CameraDeviceImpl extends CameraDevice
+                         if (configuredOutput.isShared()) {
+                             configuredOutput.makeDeferredAndRemoveSurfaces();
+                         }
+-                        if (deferredConfig.equals(configuredOutput)) {
++                        // Apps may also pass the outputs that were complete from the start.
++                        if (deferredConfig.equals(configuredOutput)
++                                || config.equals(mConfiguredOutputs.valueAt(i))) {
+                             streamId = mConfiguredOutputs.keyAt(i);
+                             break;
+                         }
+-- 
+2.56.1
+

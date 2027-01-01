@@ -78,11 +78,13 @@ Things that follow from that:
 
        device/tecno/LK7/patches/apply.sh fingerprint
        device/tecno/LK7/patches/apply.sh ims
+       device/tecno/LK7/patches/apply.sh camera
 
    | Patches | Needed for | Changes | Without them |
    |---|---|---|---|
    | `fingerprint` | under-display fingerprint | `frameworks/base` | builds with a warning, fingerprint does not work |
    | `ims` | VoLTE, VoWiFi | `frameworks/base`, `build/soong` | set `LK7_WITH_IMS=false`, see below |
+   | `camera` | stock camera app | `frameworks/base` | builds fine, the stock camera can freeze when switching to video |
 
    The script skips patches that are already applied and stops with an error if one no
    longer fits. They are written for LineageOS 24.0; other ROMs may need them adjusted.
@@ -390,9 +392,10 @@ and slow motion. Built into the image it is not tested yet.
 - `camera/configs` lets the app change secure settings and work across users, as on stock. It
   does not get the status bar and media storage permissions it also asks for.
 - Not tested: time lapse, and beauty and makeup in video.
-- Twice the preview froze when switching to video: the app had set up the camera with the photo
-  sizes, and the driver refused every frame. Switching to another mode or reopening the app
-  fixes it. The cause is not known.
+- The `camera` patch is for a freeze when switching to video after a fresh start of the app.
+  Android 17 refuses the way the app completes its first camera session
+  (`finalizeOutputConfigurations`), and the app then keeps the photo session for video. Not
+  tested in a build yet. Without the patch, switching to another mode unfreezes it.
 - The app has internet access. Its usage reports are off, but it was not checked for other
   traffic.
 
