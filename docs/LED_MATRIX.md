@@ -18,11 +18,11 @@ send a 15x15 picture as often as you like; nothing is written to storage.
 `matrix/demo` is a complete example with two apps. **Matrix demo** plays a few animations;
 `Animation.java` is the part to play with. **Matrix viewfinder** shows the camera on the
 matrix, so you can see yourself while the back camera points at you, and takes photos after
-a countdown. `MatrixConnection.java` does the steps below for both. Build it in the Lineage
-tree, it is not part of the ROM:
+a countdown. `MatrixConnection.java` does the steps below for both. They are part of the ROM.
+To try a change, build it in the Lineage tree and install it over the included one:
 
     m LK7MatrixDemo
-    adb install out/target/product/LK7/system/app/LK7MatrixDemo/LK7MatrixDemo.apk
+    adb install -r out/target/product/LK7/product/app/LK7MatrixDemo/LK7MatrixDemo.apk
 
 To write your own in Android Studio:
 

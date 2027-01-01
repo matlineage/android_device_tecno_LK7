@@ -70,9 +70,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     gpio-keys.kl
 
-# LED matrix on the back
+# LED matrix on the back, and the two demo apps for it
 PRODUCT_PACKAGES += \
-    LK7Matrix
+    LK7Matrix \
+    LK7MatrixDemo
 
 # Overlays
 PRODUCT_PACKAGES += \

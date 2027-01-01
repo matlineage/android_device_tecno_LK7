@@ -452,14 +452,9 @@ together with the spectrum in the status bar.
 Other apps can draw their own live animations with the user's permission.
 [docs/LED_MATRIX.md](docs/LED_MATRIX.md) explains how, and how the matrix works.
 
-Two demo apps come in one APK: **Matrix demo** plays animations, and **Matrix viewfinder**
-shows the camera on the matrix and takes photos. They are not part of the ROM. To build
-and install them, from the top of the source tree:
-
-    source build/envsetup.sh
-    breakfast LK7
-    m LK7MatrixDemo
-    adb install -r out/target/product/LK7/system/app/LK7MatrixDemo/LK7MatrixDemo.apk
+Two demo apps are included, in one APK: **Matrix demo** plays animations, and **Matrix
+viewfinder** shows the camera on the matrix and takes photos. To leave them out, remove
+`LK7MatrixDemo` from `device.mk`.
 
 They ask for permission when you open them. The matrix and "Animations from apps" must be
 on in Settings > System > LED matrix.
