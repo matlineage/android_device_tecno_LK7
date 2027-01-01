@@ -21,10 +21,13 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- Persistent, because Android freezes an app whose service has been running for 30 minutes.
+         The lights then keep the last picture, and notifications and calls can show late or never. -->
     <application
         android:defaultToDeviceProtectedStorage="true"
         android:directBootAware="true"
         android:label="@string/matrix_title"
+        android:persistent="true"
         android:theme="@style/Theme.SubSettingsBase.Expressive">
 
         <receiver
