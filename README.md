@@ -129,7 +129,7 @@ The script replaces the whole output directory, so give `--camera` every time yo
 
 ### Google apps
 
-Optional, not tested in a build yet. Stock recovery only takes zips signed by Tecno, so a GApps
+Optional. Tested in one build, where Google's setup ran. Stock recovery only takes zips signed by Tecno, so a GApps
 zip cannot be flashed the usual way. Build
 [MindTheGapps](https://gitlab.com/MindTheGapps/vendor_gapps) into the image instead.
 
@@ -391,7 +391,9 @@ and slow motion. Built into the image it is not tested yet.
     rebooted once while trying them. The cause is not known.
 - `camera/configs` lets the app change secure settings and work across users, as on stock. It
   does not get the status bar and media storage permissions it also asks for.
-- Not tested: time lapse, and beauty and makeup in video.
+- The beauty options in video (the smiley icon) run in Tecno's camera driver, and most of them
+  visibly work. They did not cause a reboot when tried again with the video effects off.
+- Not tested: time lapse, and each makeup style in video.
 - The `camera` patch is for a freeze when switching to video after a fresh start of the app.
   Android 17 refuses the way the app completes its first camera session
   (`finalizeOutputConfigurations`), and the app then keeps the photo session for video. Not
