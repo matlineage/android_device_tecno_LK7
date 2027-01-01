@@ -38,9 +38,7 @@ final class Prefs {
     /** Whether something may be shown now for one of the event keys above. */
     static boolean isAllowed(Context context, String event) {
         final SharedPreferences prefs = get(context);
-        // Music is the only event that is off until the user turns it on
-        if (!prefs.getBoolean(ENABLE, true)
-                || !prefs.getBoolean(event, !MUSIC.equals(event))) {
+        if (!prefs.getBoolean(ENABLE, true) || !prefs.getBoolean(event, true)) {
             return false;
         }
         final int hour = LocalTime.now().getHour();

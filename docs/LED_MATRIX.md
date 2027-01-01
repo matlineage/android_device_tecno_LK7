@@ -112,7 +112,7 @@ SELinux: only system_server and shell may call the HAL in the stock policy.
 
 ## Music spectrum
 
-Off by default, "Music" in Settings turns it on. `Spectrum.java` listens while an app plays
+On by default, "Music" in Settings turns it off. `Spectrum.java` listens while an app plays
 with `USAGE_MEDIA`, through an audio policy that copies the sound (`ROUTE_FLAG_LOOP_BACK_RENDER`).
 The sound is still played as usual, and nothing is recorded while no music plays. Apps that
 forbid capturing their sound stay dark.

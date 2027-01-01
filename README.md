@@ -452,9 +452,9 @@ It plays the stock animations for notifications, incoming calls and the battery 
 when a charger is connected. It needs the stock vendor and odm images, which hold the
 HAL and the animations. To see what it does: `adb logcat -s LK7Matrix`.
 
-It can also show the spectrum of music and videos while they play. This is off by default:
-turn on "Music" on the same page. It uses a copy of the sound that is played, not the
-microphone. Not tested on the phone yet.
+It also shows the spectrum of music and videos while they play. "Music" on the same page turns
+that off. It uses a copy of the sound that is played, not the microphone. Tested on the phone,
+together with the spectrum in the status bar.
 
 Other apps can draw their own live animations with the user's permission.
 [docs/LED_MATRIX.md](docs/LED_MATRIX.md) explains how, and how the matrix works.

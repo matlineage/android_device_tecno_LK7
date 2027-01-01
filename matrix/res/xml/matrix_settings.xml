@@ -32,7 +32,7 @@
         android:title="@string/matrix_charging" />
 
     <SwitchPreferenceCompat
-        android:defaultValue="false"
+        android:defaultValue="true"
         android:dependency="enable"
         android:key="music"
         android:summary="@string/matrix_music_summary"
