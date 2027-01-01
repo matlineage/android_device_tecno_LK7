@@ -18,4 +18,21 @@
     <bool name="ai_art_museum_support">false</bool>
     <bool name="aigc_mode_support">false</bool>
     <bool name="make_up_mode_support">false</bool>
+
+    <!-- Document scanner. Needs libraries that are not included, other apps do this better -->
+    <bool name="ai_doc_mode_support">false</bool>
+    <bool name="document_guide_support">false</bool>
+
+    <!-- Aqua mode. It is left by holding the power button, which only Tecno's system
+         passes on to the app -->
+    <bool name="underwater_mode_support">false</bool>
+
+    <!-- Effects, filters, frames and background blur in video. They did not work, and the
+         phone rebooted while trying them -->
+    <bool name="video_sight_shock_support">false</bool>
+    <bool name="video_effect_support">false</bool>
+    <bool name="video_filter_20_support">false</bool>
+    <bool name="video_frame_support">false</bool>
+    <bool name="video_portrait_enable">false</bool>
+    <bool name="video_portrait_ui_enable">false</bool>
 </resources>
