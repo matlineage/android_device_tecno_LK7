@@ -117,8 +117,7 @@ ifneq ($(LK7_WITH_GAPPS),false)
 $(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
 ifneq ($(wildcard vendor/gapps/arm64/arm64-vendor.mk),)
 PRODUCT_PACKAGES += \
-    LK7PlayAutoInstalls \
-    lk7-no-play-auto-install.xml
+    LK7PlayAutoInstalls
 endif
 endif
 

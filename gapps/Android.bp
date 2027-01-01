@@ -12,11 +12,3 @@ android_app {
     sdk_version: "current",
     product_specific: true,
 }
-
-// Turns off the app list that the Play Store gets from Google's server.
-prebuilt_etc {
-    name: "lk7-no-play-auto-install.xml",
-    src: "lk7-no-play-auto-install.xml",
-    sub_dir: "sysconfig",
-    product_specific: true,
-}
