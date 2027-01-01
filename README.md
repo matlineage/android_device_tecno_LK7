@@ -26,7 +26,7 @@ a real install, the rest in a DSU with the same system side.
 |---|---|---|
 | Mobile data (LTE, 5G) | works | |
 | Cameras | all three work | `vendor.camera.tran.nums=1`, or the ultrawide stays hidden |
-| Stock camera app | optional; photos, 2x, night, Pro, video, dual video and slow motion worked as a normally installed app, not built in yet | Tecno's settings file, see [Stock camera](#stock-camera) |
+| Stock camera app | optional; photos, 2x, night, Pro, panorama, video, dual video and slow motion worked as a normally installed app, not built in yet | Tecno's settings file, see [Stock camera](#stock-camera) |
 | Fingerprint unlock | works, screen on only | source patch, see [Fingerprint](#fingerprint) |
 | Fingerprint icon and lock screen | works | icon size and text position in `overlay/LK7SystemUI`; a patch hides the circle until a fingerprint is set up |
 | VoLTE calls and SMS | work in both directions | MediaTek's IMS apps and source patches, see [VoLTE](#volte-and-vowifi) |
@@ -372,15 +372,14 @@ image. After zooming, wait a few seconds before you take the photo: in the tests
 sometimes switched only after 2 to 4 seconds.
 
 Tested with the app installed as a normal app, together with Tecno's settings file: photos with
-the back and front camera, 2x, night, Pro, Ultra HD, Sky Shop, 1080p video, dual video and slow
-motion. Built into the image it is not tested yet.
+the back and front camera, 2x, night, Pro, Ultra HD, Sky Shop, panorama, 1080p video, dual video
+and slow motion. Built into the image it is not tested yet.
 
 - `extract-blobs.py --camera` takes the app from the stock system_ext and
   `TranCamera_Overlay_LK7_OP_ui5.apk` from tr_product. That file has the settings for this
   phone. Without it photos are 2 MP and night mode crashes.
-- It also takes `libpanorama.so` and `libwideselfie.so` from tr_product. Panorama crashed
-  without them; with them it is not tested yet. If it still crashes, set
-  `panorama_wideselfie_support` to false in the overlay below.
+- It also takes `libpanorama.so` and `libwideselfie.so` from tr_product. Panorama crashes
+  without them; with them it works with the back and front camera.
 - `camera/overlay/LK7Camera` turns off what does not work here, and the usage reports to Tecno:
   - portrait, vlog, AIGC, AI art, makeup and the document scanner: they need libraries that are
     not included (573 MB for all modes)
@@ -391,8 +390,9 @@ motion. Built into the image it is not tested yet.
 - `camera/configs` lets the app change secure settings and work across users, as on stock. It
   does not get the status bar and media storage permissions it also asks for.
 - Not tested: time lapse, and beauty and makeup in video.
-- Once the preview froze when switching to video. Reopening the app fixed it; the cause is not
-  known.
+- Twice the preview froze when switching to video: the app had set up the camera with the photo
+  sizes, and the driver refused every frame. Switching to another mode or reopening the app
+  fixes it. The cause is not known.
 - The app has internet access. Its usage reports are off, but it was not checked for other
   traffic.
 
