@@ -12,7 +12,6 @@ package org.lineageos.lk7.matrix;
 final class SpectrumBars {
     private static final int SIZE = Matrix.SIZE;
     private static final int FFT_SIZE = 2048;
-    private static final int WINDOW_TOP = 1648;
 
     private static final float LOWEST_HZ = 50;
     private static final float HIGHEST_HZ = 15000;
@@ -32,11 +31,18 @@ final class SpectrumBars {
     private final float[] mBars = new float[SIZE];
 
     SpectrumBars(int sampleRate) {
+        // A Blackman-Harris window keeps a tone within a few bins over the whole RANGE. With a Hann
+        // window, or one with its top near the newest sound, a low tone lights half of the bars.
+        double sum = 0;
         for (int i = 0; i < FFT_SIZE; i++) {
-            // A Hann window with its top near the newest sound, so the bars react faster
-            final double x = i < WINDOW_TOP ? (double) i / WINDOW_TOP
-                    : (double) (FFT_SIZE - i) / (FFT_SIZE - WINDOW_TOP);
-            mWindow[i] = (float) (0.5 - 0.5 * Math.cos(Math.PI * x));
+            final double x = 2 * Math.PI * i / FFT_SIZE;
+            mWindow[i] = (float) (0.35875 - 0.48829 * Math.cos(x) + 0.14128 * Math.cos(2 * x)
+                    - 0.01168 * Math.cos(3 * x));
+            sum += mWindow[i];
+        }
+        for (int i = 0; i < FFT_SIZE; i++) {
+            // The loudest tone gets a magnitude of 1
+            mWindow[i] *= (float) (2 / sum);
         }
         final double octaves = log2(HIGHEST_HZ / LOWEST_HZ);
         for (int i = 0; i <= SIZE; i++) {
@@ -65,8 +71,7 @@ final class SpectrumBars {
             for (int bin = mBins[i]; bin < mBins[i + 1]; bin++) {
                 magnitude = Math.max(magnitude, mMagnitudes[bin]);
             }
-            // The window halves a tone, so the loudest one gives FFT_SIZE / 4
-            mBars[i] = (float) Math.max(0, 1 + log2(magnitude / (FFT_SIZE / 4f)) / RANGE);
+            mBars[i] = (float) Math.max(0, 1 + log2(magnitude) / RANGE);
         }
         return paint();
     }

@@ -121,6 +121,9 @@ forbid capturing their sound stay dark.
 per second. Like the foreground of the spectrum in the status bar, they show the sound of
 that moment on a fixed scale, without smoothing or falling peaks.
 
+The window is Blackman-Harris, so a pure tone lights 1 to 4 bars. Low tones are the widest: the
+FFT steps are 21.5 Hz apart, and the lowest bars are only one step wide.
+
 ## Stock animations
 
 `TranSetEffect` plays an animation from `/odm/etc/led/effects/<id>.json`. `Handler` is a
