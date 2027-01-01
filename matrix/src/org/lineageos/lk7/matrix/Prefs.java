@@ -19,9 +19,10 @@ final class Prefs {
     static final String CALLS = "calls";
     static final String CHARGING = "charging";
     static final String APPS = "apps";
+    static final String MUSIC = "music";
+    static final String NIGHT = "night";
     static final String TEST = "test";
 
-    private static final String NIGHT = "night";
     private static final String BRIGHTNESS = "brightness";
 
     // The stock configuration limits the matrix to these hours
@@ -37,7 +38,9 @@ final class Prefs {
     /** Whether something may be shown now for one of the event keys above. */
     static boolean isAllowed(Context context, String event) {
         final SharedPreferences prefs = get(context);
-        if (!prefs.getBoolean(ENABLE, true) || !prefs.getBoolean(event, true)) {
+        // Music is the only event that is off until the user turns it on
+        if (!prefs.getBoolean(ENABLE, true)
+                || !prefs.getBoolean(event, !MUSIC.equals(event))) {
             return false;
         }
         final int hour = LocalTime.now().getHour();

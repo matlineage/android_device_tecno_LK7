@@ -20,7 +20,7 @@ import android.os.UserHandle;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
-/** Turns notifications, incoming calls and charging into animations. */
+/** Turns notifications, incoming calls, charging and music into animations. */
 public class MatrixService extends Service {
     private static final String TAG = "LK7Matrix";
 
@@ -38,11 +38,12 @@ public class MatrixService extends Service {
     };
 
     private final Matrix mMatrix = Matrix.get();
+    private Spectrum mSpectrum;
     private boolean mRinging;
     private boolean mWatching;
     private long mLastNotification = -Matrix.EFFECT_DURATION_MS;
 
-    /** Starts or stops the service to match the main switch. */
+    /** Starts or stops the service to match the main switch, and applies other settings. */
     static void update(Context context) {
         final Intent intent = new Intent(context, MatrixService.class);
         if (Prefs.isEnabled(context)) {
@@ -61,6 +62,9 @@ public class MatrixService extends Service {
         filter.addAction(Intent.ACTION_POWER_CONNECTED);
         registerReceiver(mReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
 
+        mSpectrum = new Spectrum(this);
+        mSpectrum.start();
+
         try {
             mNotifications.registerAsSystemService(this,
                     new ComponentName(this, NotificationWatcher.class), UserHandle.USER_ALL);
@@ -72,6 +76,7 @@ public class MatrixService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        mSpectrum.update();
         return START_STICKY;
     }
 
@@ -85,6 +90,7 @@ public class MatrixService extends Service {
             }
         }
         unregisterReceiver(mReceiver);
+        mSpectrum.stop();
         mMatrix.stop();
         super.onDestroy();
     }

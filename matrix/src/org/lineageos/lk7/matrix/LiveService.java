@@ -74,9 +74,9 @@ public class LiveService extends Service {
                     return;
                 }
                 if (Prefs.isAllowed(LiveService.this, Prefs.APPS)) {
-                    Matrix.get().draw(pixels, Prefs.brightness(LiveService.this));
+                    Matrix.get().drawApp(pixels, Prefs.brightness(LiveService.this));
                 } else {
-                    Matrix.get().stopDrawing();
+                    Matrix.get().stopApp();
                 }
             }
         }
@@ -88,7 +88,7 @@ public class LiveService extends Service {
                     return;
                 }
                 mSession = null;
-                Matrix.get().stopDrawing();
+                Matrix.get().stopApp();
             }
             mClient.unlinkToDeath(this, 0);
         }

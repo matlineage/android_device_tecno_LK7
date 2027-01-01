@@ -5,7 +5,8 @@ leaves 177. Each has a brightness but no color. This page explains how to use it
 underneath for anyone who changes `matrix/`.
 
 Contents: [Drawing from your own app](#drawing-from-your-own-app) ·
-[How it works](#how-it-works) · [Stock animations](#stock-animations) ·
+[How it works](#how-it-works) · [Music spectrum](#music-spectrum) ·
+[Stock animations](#stock-animations) ·
 [Live frames](#live-frames) · [Shell commands](#shell-commands) ·
 [What was tested](#what-was-tested)
 
@@ -69,6 +70,7 @@ Good to know:
   are skipped.
 - **Repeat a still picture at least every few seconds.** After 10 seconds without a frame
   the lights go off, in case an app hangs.
+- Your frames replace the music spectrum, which comes back after `close()`.
 - Notifications, calls and the charging animation interrupt your frames. Keep drawing,
   yours come back by themselves.
 - Frames are also ignored while the user has the matrix or "Animations from apps" turned
@@ -107,6 +109,17 @@ why all apps go through LK7Matrix.
 
 SELinux: only system_server and shell may call the HAL in the stock policy.
 `matrix/sepolicy` adds system apps, which is why LK7Matrix runs as uid system.
+
+## Music spectrum
+
+Off by default, "Music" in Settings turns it on. `Spectrum.java` listens while an app plays
+with `USAGE_MEDIA`, through an audio policy that copies the sound (`ROUTE_FLAG_LOOP_BACK_RENDER`).
+The sound is still played as usual, and nothing is recorded while no music plays. Apps that
+forbid capturing their sound stay dark.
+
+`SpectrumBars.java` turns 2048 samples at a time into 15 bars from 50 Hz to 15 kHz, 60 times
+per second. Like the foreground of the spectrum in the status bar, they show the sound of
+that moment on a fixed scale, without smoothing or falling peaks.
 
 ## Stock animations
 

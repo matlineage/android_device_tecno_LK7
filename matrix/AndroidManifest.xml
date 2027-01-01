@@ -14,8 +14,12 @@
         android:label="@string/permission_draw"
         android:protectionLevel="dangerous" />
 
+    <!-- To listen to music that is playing, for the spectrum -->
+    <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:defaultToDeviceProtectedStorage="true"

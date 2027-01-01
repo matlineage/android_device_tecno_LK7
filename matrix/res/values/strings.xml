@@ -12,6 +12,8 @@
     <string name="matrix_calls">Incoming calls</string>
     <string name="matrix_charging">Charging</string>
     <string name="matrix_charging_summary">Show the battery level when a charger is connected</string>
+    <string name="matrix_music">Music</string>
+    <string name="matrix_music_summary">Show the spectrum of music and videos while they play</string>
     <string name="matrix_apps">Animations from apps</string>
     <string name="matrix_apps_summary">Apps need your permission to use the lights</string>
     <string name="matrix_night">Off at night</string>

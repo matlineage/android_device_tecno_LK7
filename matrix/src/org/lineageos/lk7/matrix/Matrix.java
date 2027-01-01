@@ -26,8 +26,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Shows the animations stored in /odm/etc/led and live frames from apps through the
- * stock HAL. An animation interrupts live frames, which continue after it.
+ * Shows the animations stored in /odm/etc/led and live frames from apps or music through
+ * the stock HAL. An animation interrupts live frames, which continue after it.
  */
 final class Matrix {
     private static final String TAG = "LK7Matrix";
@@ -63,7 +63,7 @@ final class Matrix {
     static final int SIZE = 15;
     static final int LED_COUNT = 177;
     /** The matrix is round: how many positions have no LED on each side of a row. */
-    private static final int[] ROW_INSETS = {5, 3, 2, 1, 1, 0, 0, 0, 0, 0, 1, 1, 2, 3, 5};
+    static final int[] ROW_INSETS = {5, 3, 2, 1, 1, 0, 0, 0, 0, 0, 1, 1, 2, 3, 5};
 
     private static final Matrix sInstance = new Matrix();
 
@@ -71,6 +71,8 @@ final class Matrix {
     /** The newest frame that is not shown yet. Older ones are skipped. */
     private final AtomicReference<Frame> mNextFrame = new AtomicReference<>();
     private final Runnable mLiveTimeout = this::endLive;
+    /** Music only shows while no app is drawing. */
+    private boolean mAppDrawing;
 
     // Only used on the handler thread
     private ITranLed mHal;
@@ -114,20 +116,46 @@ final class Matrix {
         });
     }
 
+    /** Shows a frame of an app, see {@link #draw}. */
+    synchronized void drawApp(byte[] pixels, int brightness) {
+        mAppDrawing = true;
+        draw(pixels, brightness);
+    }
+
+    synchronized void stopApp() {
+        if (mAppDrawing) {
+            mAppDrawing = false;
+            stopDrawing();
+        }
+    }
+
+    /** Shows a frame of the music, see {@link #draw}. */
+    synchronized void drawMusic(byte[] pixels, int brightness) {
+        if (!mAppDrawing) {
+            draw(pixels, brightness);
+        }
+    }
+
+    synchronized void stopMusic() {
+        if (!mAppDrawing) {
+            stopDrawing();
+        }
+    }
+
     /**
      * Shows a frame, unless an animation is running.
      *
      * @param pixels 15x15 brightness values, row by row
      * @param brightness 0 to 255, scales the pixels
      */
-    void draw(byte[] pixels, int brightness) {
+    private void draw(byte[] pixels, int brightness) {
         if (mNextFrame.getAndSet(new Frame(pixels, brightness)) == null) {
             mHandler.post(this::showNextFrame);
         }
     }
 
     /** Ends live frames and turns them off. */
-    void stopDrawing() {
+    private void stopDrawing() {
         mNextFrame.set(null);
         mHandler.post(this::endLive);
     }

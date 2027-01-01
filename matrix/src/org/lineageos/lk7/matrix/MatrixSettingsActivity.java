@@ -11,6 +11,8 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity;
 
+import java.util.List;
+
 public class MatrixSettingsActivity extends CollapsingToolbarBaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,11 +30,13 @@ public class MatrixSettingsActivity extends CollapsingToolbarBaseActivity {
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             setPreferencesFromResource(R.xml.matrix_settings, rootKey);
 
-            findPreference(Prefs.ENABLE).setOnPreferenceChangeListener((preference, value) -> {
-                // Run after the new value is stored
-                getListView().post(() -> MatrixService.update(preference.getContext()));
-                return true;
-            });
+            for (String key : List.of(Prefs.ENABLE, Prefs.MUSIC, Prefs.NIGHT)) {
+                findPreference(key).setOnPreferenceChangeListener((preference, value) -> {
+                    // Run after the new value is stored
+                    getListView().post(() -> MatrixService.update(preference.getContext()));
+                    return true;
+                });
+            }
             findPreference(Prefs.TEST).setOnPreferenceClickListener(preference -> {
                 Matrix.get().play(Matrix.EFFECT_NOTIFICATION,
                         Prefs.brightness(preference.getContext()));
