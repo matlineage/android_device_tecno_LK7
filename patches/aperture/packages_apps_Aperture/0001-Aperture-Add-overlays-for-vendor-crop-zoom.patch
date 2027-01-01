@@ -1,0 +1,242 @@
+From 18292458add20491d2fe95b7e7495c3cb36b39f9 Mon Sep 17 00:00:00 2001
+From: LK7 <lk7@localhost>
+Date: Fri, 1 Jan 2027 08:40:57 +0700
+Subject: [PATCH] Aperture: Add overlays for vendor crop zoom
+
+Some sensors can crop to the center at full detail, but the vendor only
+enables it when its own camera app sets a vendor key. Add two overlays:
+
+- config_additionalPhotoCaptureRequestKeys sets extra integer keys per
+  camera in photo mode.
+- config_additionalZoomRatios adds zoom buttons to the lens selector of a
+  camera and keeps the buttons of the other cameras, unlike
+  config_logicalZoomRatios.
+---
+ .../org/lineageos/aperture/CameraActivity.kt  | 11 +++++
+ .../org/lineageos/aperture/models/Camera.kt   | 14 +++++++
+ .../repositories/OverlaysRepository.kt        | 22 ++++++++++
+ .../aperture/ui/views/LensSelectorLayout.kt   | 40 +++++++++++++++++--
+ app/src/main/res/values/config.xml            | 26 ++++++++++++
+ 5 files changed, 110 insertions(+), 3 deletions(-)
+
+diff --git a/app/src/main/java/org/lineageos/aperture/CameraActivity.kt b/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
+index 5d3c6fa..8ef0809 100644
+--- a/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
++++ b/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
+@@ -92,6 +92,7 @@ import org.lineageos.aperture.ext.setEdgeMode
+ import org.lineageos.aperture.ext.setFrameRate
+ import org.lineageos.aperture.ext.setHotPixelMode
+ import org.lineageos.aperture.ext.setNoiseReductionMode
++import org.lineageos.aperture.ext.setOrClearCaptureRequestOption
+ import org.lineageos.aperture.ext.setPadding
+ import org.lineageos.aperture.ext.setShadingMode
+ import org.lineageos.aperture.ext.setVideoStabilizationMode
+@@ -1667,6 +1668,16 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+                 .setColorCorrectionAberrationMode(camera2Options.colorCorrectionAberrationMode)
+                 .setDistortionCorrectionMode(camera2Options.distortionCorrectionMode)
+                 .setHotPixelMode(camera2Options.hotPixelMode)
++                .apply {
++                    val enableAdditionalKeys = cameraConfiguration is CameraConfiguration.Photo
++                            && cameraConfiguration.extensionMode == ExtensionMode.NONE
++
++                    cameraConfiguration.camera.additionalPhotoCaptureRequestKeys.forEach {
++                        setOrClearCaptureRequestOption(
++                            it.key, it.value.takeIf { enableAdditionalKeys }
++                        )
++                    }
++                }
+                 .build()
+             )
+         }
+diff --git a/app/src/main/java/org/lineageos/aperture/models/Camera.kt b/app/src/main/java/org/lineageos/aperture/models/Camera.kt
+index 0847e6f..37b06a7 100644
+--- a/app/src/main/java/org/lineageos/aperture/models/Camera.kt
++++ b/app/src/main/java/org/lineageos/aperture/models/Camera.kt
+@@ -7,6 +7,7 @@ package org.lineageos.aperture.models
+ 
+ import android.hardware.camera2.CameraCharacteristics
+ import android.hardware.camera2.CameraMetadata
++import android.hardware.camera2.CaptureRequest
+ import android.os.Build
+ import androidx.annotation.OptIn
+ import androidx.camera.camera2.interop.Camera2CameraInfo
+@@ -38,6 +39,8 @@ import kotlin.reflect.safeCast
+ class Camera private constructor(
+     cameraInfo: CameraInfo,
+     val logicalZoomRatios: SortedMap<Float, Float>,
++    val additionalZoomRatios: List<Float>,
++    val additionalPhotoCaptureRequestKeys: Map<CaptureRequest.Key<IntArray>, IntArray>,
+     additionalVideoFrameRates: Map<Quality, Map<FrameRate, Boolean>>,
+     val supportedExtensionModes: Set<Int>,
+ ) {
+@@ -290,6 +293,15 @@ class Camera private constructor(
+                     putAll(it)
+                 }
+             }.toSortedMap()
++            val additionalZoomRatios =
++                overlaysRepository.additionalZoomRatios[cameraId].orEmpty().sorted()
++            val additionalPhotoCaptureRequestKeys =
++                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++                    overlaysRepository.additionalPhotoCaptureRequestKeys[cameraId].orEmpty()
++                        .mapKeys { CaptureRequest.Key(it.key, IntArray::class.java) }
++                } else {
++                    mapOf()
++                }
+             val additionalVideoFrameRates =
+                 overlaysRepository.additionalVideoConfigurations[cameraId].orEmpty()
+             val supportedExtensionModes = extensionsManager.getSupportedModes(
+@@ -299,6 +311,8 @@ class Camera private constructor(
+             return Camera(
+                 cameraXCameraInfo,
+                 logicalZoomRatios,
++                additionalZoomRatios,
++                additionalPhotoCaptureRequestKeys,
+                 additionalVideoFrameRates,
+                 supportedExtensionModes,
+             )
+diff --git a/app/src/main/java/org/lineageos/aperture/repositories/OverlaysRepository.kt b/app/src/main/java/org/lineageos/aperture/repositories/OverlaysRepository.kt
+index 78d39a2..54a7348 100644
+--- a/app/src/main/java/org/lineageos/aperture/repositories/OverlaysRepository.kt
++++ b/app/src/main/java/org/lineageos/aperture/repositories/OverlaysRepository.kt
+@@ -126,6 +126,28 @@ class OverlaysRepository(private val context: Context) {
+         a.key to a.value.toMap()
+     }.toMap()
+ 
++    /**
++     * @see R.array.config_additionalZoomRatios
++     */
++    val additionalZoomRatios = getStringArray(R.array.config_additionalZoomRatios)
++        .toList()
++        .chunked(2)
++        .filter { it.size == 2 }
++        .groupBy({ it[0] }, { it[1].toFloat() })
++
++    /**
++     * @see R.array.config_additionalPhotoCaptureRequestKeys
++     */
++    val additionalPhotoCaptureRequestKeys =
++        getStringArray(R.array.config_additionalPhotoCaptureRequestKeys)
++            .toList()
++            .chunked(3)
++            .filter { it.size == 3 }
++            .groupBy({ it[0] }) { (_, key, values) ->
++                key to values.split("|").map(String::toInt).toIntArray()
++            }
++            .mapValues { it.value.toMap() }
++
+     /**
+      * @see R.bool.config_enableHighResolution
+      */
+diff --git a/app/src/main/java/org/lineageos/aperture/ui/views/LensSelectorLayout.kt b/app/src/main/java/org/lineageos/aperture/ui/views/LensSelectorLayout.kt
+index c15c0b3..dfef2bf 100644
+--- a/app/src/main/java/org/lineageos/aperture/ui/views/LensSelectorLayout.kt
++++ b/app/src/main/java/org/lineageos/aperture/ui/views/LensSelectorLayout.kt
+@@ -75,8 +75,8 @@ class LensSelectorLayout @JvmOverloads constructor(
+             for (camera in availableCameras.sortedBy { it.intrinsicZoomRatio }) {
+                 val button = inflateButton().apply {
+                     setOnClickListener {
+-                        if (!isSelected) {
+-                            buttonToCamera[it]?.let(onCameraChangeCallback)
++                        if (camera != activeCamera) {
++                            onCameraChangeCallback(camera)
+                         } else {
+                             onResetZoomRatioCallback()
+                         }
+@@ -87,6 +87,10 @@ class LensSelectorLayout @JvmOverloads constructor(
+                 addView(button)
+                 buttonToCamera[button] = camera
+                 buttonToApproximateZoomRatio[button] = camera.intrinsicZoomRatio
++
++                if (camera == activeCamera) {
++                    addAdditionalZoomRatioButtons(camera)
++                }
+             }
+         }
+ 
+@@ -114,6 +118,27 @@ class LensSelectorLayout @JvmOverloads constructor(
+         }
+     }
+ 
++    private fun addAdditionalZoomRatioButtons(camera: Camera) {
++        for (zoomRatio in camera.additionalZoomRatios) {
++            val approximateZoomRatio = camera.intrinsicZoomRatio * zoomRatio
++
++            val button = inflateButton().apply {
++                setOnClickListener {
++                    if (!isSelected) {
++                        onZoomRatioChangeCallback(zoomRatio)
++                    } else {
++                        onResetZoomRatioCallback()
++                    }
++                }
++                text = formatZoomRatio(approximateZoomRatio)
++            }
++
++            addView(button)
++            buttonToZoomRatio[button] = zoomRatio
++            buttonToApproximateZoomRatio[button] = approximateZoomRatio
++        }
++    }
++
+     private fun inflateButton(): Button {
+         val button = layoutInflater.inflate(R.layout.lens_selector_button, this, false) as Button
+         return button.apply {
+@@ -146,8 +171,17 @@ class LensSelectorLayout @JvmOverloads constructor(
+                 }
+             }
+         } else {
++            val activeZoomRatioButton = buttonToZoomRatio.entries.lastOrNull {
++                currentZoomRatio >= it.value
++            }?.key
++
+             for ((button, camera) in buttonToCamera) {
+-                updateButtonAttributes(button, camera == activeCamera)
++                updateButtonAttributes(
++                    button, camera == activeCamera && activeZoomRatioButton == null
++                )
++            }
++            for (button in buttonToZoomRatio.keys) {
++                updateButtonAttributes(button, button == activeZoomRatioButton)
+             }
+         }
+     }
+diff --git a/app/src/main/res/values/config.xml b/app/src/main/res/values/config.xml
+index 72cd4c7..498493b 100644
+--- a/app/src/main/res/values/config.xml
++++ b/app/src/main/res/values/config.xml
+@@ -82,6 +82,32 @@
+         <!-- No configuration by default. -->
+     </string-array>
+ 
++    <!-- An array of pairs made of (camera ID, zoom ratio).
++         These zoom ratios get a button in the lens selector, next to the one of the camera,
++         while the camera is in use. Unlike with config_logicalZoomRatios, the buttons of the
++         other cameras are kept. Useful for sensors which can crop without losing detail.
++         Example:
++             <string-array name="config_additionalZoomRatios">
++                 <item>0</item> <item>2.0</item>
++             </string-array>
++    -->
++    <string-array name="config_additionalZoomRatios">
++        <!-- No configuration by default. -->
++    </string-array>
++
++    <!-- An array of triplets made of (camera ID, capture request key, values).
++         These keys will be added to the capture requests of a camera in photo mode, to enable
++         vendor features. Only keys with integer values are supported, multiple values must be
++         separated by `|`. Make sure that the camera supports the keys.
++         Example:
++             <string-array name="config_additionalPhotoCaptureRequestKeys">
++                 <item>0</item> <item>com.vendor.feature.mode</item> <item>0|1</item>
++             </string-array>
++    -->
++    <string-array name="config_additionalPhotoCaptureRequestKeys">
++        <!-- No configuration by default. -->
++    </string-array>
++
+     <!-- Whether we should use high resolution output size or not.
+          See: StreamConfigurationMap.getHighResolutionOutputSizes() for more info. -->
+     <bool name="config_enableHighResolution">true</bool>
+-- 
+2.56.1
+

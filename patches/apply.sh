@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-# Applies the source patches of one feature. Usage: apply.sh fingerprint|ims|camera
+# Applies the source patches of one feature. Usage: apply.sh fingerprint|ims|camera|aperture
 # Patches that are already applied are skipped. "repo sync" may drop them, run
 # this again after syncing.
 
@@ -13,9 +13,9 @@ PATCHES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOP="${TOP:-$(cd "$PATCHES/../../../.." && pwd)}"
 
 case "$*" in
-    fingerprint|ims|camera) ;;
+    fingerprint|ims|camera|aperture) ;;
     *)
-        echo "Usage: $0 fingerprint|ims|camera" >&2
+        echo "Usage: $0 fingerprint|ims|camera|aperture" >&2
         exit 1
         ;;
 esac
