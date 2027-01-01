@@ -161,16 +161,9 @@ zip cannot be flashed the usual way. Build
 
 During the setup the Play Store gets a list of apps for Tecno phones from Google's server. It
 always installs Drive, Photos, Meet, YouTube Music and Google TV, and offers games and other apps.
-The empty list package in `gapps/` alone did not prevent that.
-[matlineage/android_frameworks_base](https://github.com/matlineage/android_frameworks_base)
-(commit `b15c11d4d`) turns off the three parts of the Play Store that do it, and locks them so the
-Play Store cannot turn them on again. Tested on a wiped phone, without signing in to Google: the
-list did not appear and none of the apps were installed. Without that commit you can uninstall the
-apps afterwards.
-
-Known problem with that commit: the setup stays on "Getting your phone ready" for 4 minutes. The Play Store
-waits for one of the parts that is turned off, until the setup wizard gives up. Wait for it, the
-setup finishes by itself. It happens once after a wipe.
+You can uninstall them afterwards. The empty list package in `gapps/` only keeps Tecno's own list
+package away. Turning off the parts of the Play Store that do it worked, but then the setup stayed
+on "Getting your phone ready" for 4 minutes, so that was removed again.
 
 To build without them, run `export LK7_WITH_GAPPS=false` before `breakfast`. Google's apps are
 proprietary, so do not share builds that have them.
