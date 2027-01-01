@@ -159,9 +159,11 @@ zip cannot be flashed the usual way. Build
        adb shell 'sqlite3 /data/data/com.google.android.gsf/databases/gservices.db \
            "select value from main where name = \"android_id\";"'
 
-After the setup the Play Store also installs apps from a list it downloads for Tecno phones, such
-as YouTube Music, Google TV, Meet, Drive and Photos. `gapps/` has an empty list with the same
-package name, which should prevent that. Not tested yet, it needs a wiped phone to see.
+During the setup the Play Store gets a list of apps for Tecno phones from Google's server. It
+always installs Drive, Photos, Meet, YouTube Music and Google TV, and offers games and other apps.
+The empty list package in `gapps/` alone did not prevent that.
+`gapps/lk7-no-play-auto-install.xml` therefore turns off the three parts of the Play Store that
+do it. Not tested yet, it needs a wiped phone to see. Without it you can uninstall the apps.
 
 To build without them, run `export LK7_WITH_GAPPS=false` before `breakfast`. Google's apps are
 proprietary, so do not share builds that have them.

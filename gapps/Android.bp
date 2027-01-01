@@ -3,12 +3,20 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-// Empty list of apps for the Play Store to install after the setup. The Play
-// Store downloads Tecno's own list otherwise. This one has the same package
+// Empty list of apps for the Play Store to install after the setup. Keeps the
+// Play Store from adding the package with Tecno's own list. This one has the same package
 // name but another signature and a higher version, so it cannot be replaced.
 android_app {
     name: "LK7PlayAutoInstalls",
     resource_dirs: ["res"],
     sdk_version: "current",
+    product_specific: true,
+}
+
+// Turns off the app list that the Play Store gets from Google's server.
+prebuilt_etc {
+    name: "lk7-no-play-auto-install.xml",
+    src: "lk7-no-play-auto-install.xml",
+    sub_dir: "sysconfig",
     product_specific: true,
 }
