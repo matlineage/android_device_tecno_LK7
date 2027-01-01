@@ -390,7 +390,8 @@ apps got 1600x1200 photos, and Ultra HDR photos, which Aperture takes, crashed t
 
 Tested with Aperture and the overlay installed on a running phone, in good light: at 2x the sensor
 goes to its crop mode and photos are 12 MP Ultra HDR. 1x, ultrawide, front camera and video still
-work. Built into the image it is not tested yet, and the detail was not compared with Tecno's app.
+work. By eye, the 2x photos are about as good as those from Tecno's app. Built into the image it is
+not tested yet.
 
 ### Stock camera
 
