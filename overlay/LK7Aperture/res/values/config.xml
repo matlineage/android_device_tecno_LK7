@@ -8,11 +8,14 @@
          ignored. Needs vendor.camera.tran.nums=1, see product.prop. -->
     <bool name="config_enableAuxCameras">true</bool>
 
-    <!-- The driver only lets the 50 MP main sensor switch to its crop mode when the app sets
-         Tecno's camera mode, here 0 for photos (TranISZConfig.json in odm). The driver then
-         switches by itself at 2x if there is enough light. Needs the aperture patch. -->
+    <!-- The driver only lets the 50 MP main sensor switch to its crop mode when the app sets one
+         of the camera modes in TranISZConfig.json (odm). It then switches by itself at 2x if
+         there is enough light. Needs the aperture patch.
+         Use 7: modes that are also in tzSupportModes of tran_project.json, like 0 for photos,
+         turn on Tecno's own photo processing. The app then only gets 1600x1200 photos, and
+         Ultra HDR photos crash the camera driver. -->
     <string-array name="config_additionalPhotoCaptureRequestKeys">
-        <item>0</item> <item>com.transsion.transsioncameramode</item> <item>0</item>
+        <item>0</item> <item>com.transsion.transsioncameramode</item> <item>7</item>
     </string-array>
     <string-array name="config_additionalZoomRatios">
         <item>0</item> <item>2.0</item>
