@@ -79,12 +79,14 @@ Things that follow from that:
        device/tecno/LK7/patches/apply.sh fingerprint
        device/tecno/LK7/patches/apply.sh ims
        device/tecno/LK7/patches/apply.sh camera
+       device/tecno/LK7/patches/apply.sh aperture
 
    | Patches | Needed for | Changes | Without them |
    |---|---|---|---|
    | `fingerprint` | under-display fingerprint | `frameworks/base` | builds with a warning, fingerprint does not work |
    | `ims` | VoLTE, VoWiFi | `frameworks/base`, `build/soong` | set `LK7_WITH_IMS=false`, see below |
    | `camera` | stock camera app | `frameworks/base` | builds fine, the stock camera can freeze when switching to video |
+   | `aperture` | 2x crop zoom in Aperture | `packages/apps/Aperture` | builds fine, 2x only enlarges the normal image |
 
    The script skips patches that are already applied and stops with an error if one no
    longer fits. They are written for LineageOS 24.0; other ROMs may need them adjusted.
@@ -155,6 +157,10 @@ zip cannot be flashed the usual way. Build
 
        adb shell 'sqlite3 /data/data/com.google.android.gsf/databases/gservices.db \
            "select value from main where name = \"android_id\";"'
+
+After the setup the Play Store also installs apps from a list it downloads for Tecno phones, such
+as YouTube Music, Google TV, Meet, Drive and Photos. `gapps/` has an empty list with the same
+package name, which should prevent that. Not tested yet, it needs a wiped phone to see.
 
 To build without them, run `export LK7_WITH_GAPPS=false` before `breakfast`. Google's apps are
 proprietary, so do not share builds that have them.
@@ -367,11 +373,24 @@ use a key mapping app.
 
 To check the button: `adb shell getevent -l /dev/input/event0` shows `025d` for each press.
 
+### Aperture at 2x
+
+The 50 MP main sensor has a crop mode that gives real extra detail at 2x. The driver chooses it by
+itself when there is enough light, but only if the app sets Tecno's `transsioncameramode`.
+Otherwise it turns the crop mode off for the whole session.
+
+The `aperture` patch lets an overlay add such settings in photo mode, and adds zoom buttons next to
+the lens buttons. `overlay/LK7Aperture` uses both, for the main camera. The limits for the light
+are in `/odm/etc/vconfig/camera/jsonparams/TranISZConfig.json`.
+
+So far this was only checked with a small test program: with the setting, the driver reports that
+the crop mode is available. The patched Aperture compiles, but it and the photos are not tested yet.
+
 ### Stock camera
 
 Reasons to use it: Pro mode, night mode, and a better 2x. At 2x the app puts the 50 MP main
-sensor in its crop mode, so the photo has real extra detail. Aperture only enlarges the normal
-image. After zooming, wait a few seconds before you take the photo: in the tests the sensor
+sensor in its crop mode, so the photo has real extra detail. Aperture needs a patch for that, see
+[Aperture at 2x](#aperture-at-2x). After zooming, wait a few seconds before you take the photo: in the tests the sensor
 sometimes switched only after 2 to 4 seconds.
 
 Tested with the app installed as a normal app, together with Tecno's settings file: photos with

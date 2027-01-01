@@ -1,0 +1,14 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Empty list of apps for the Play Store to install after the setup. The Play
+// Store downloads Tecno's own list otherwise. This one has the same package
+// name but another signature and a higher version, so it cannot be replaced.
+android_app {
+    name: "LK7PlayAutoInstalls",
+    resource_dirs: ["res"],
+    sdk_version: "current",
+    product_specific: true,
+}

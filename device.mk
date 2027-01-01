@@ -115,6 +115,10 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
 # LK7_WITH_GAPPS=false in the environment builds without them.
 ifneq ($(LK7_WITH_GAPPS),false)
 $(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
+ifneq ($(wildcard vendor/gapps/arm64/arm64-vendor.mk),)
+PRODUCT_PACKAGES += \
+    LK7PlayAutoInstalls
+endif
 endif
 
 # Tecno's camera app, only after extract-blobs.py --camera, see README.md.
