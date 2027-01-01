@@ -119,7 +119,8 @@ VoLTE and VoWiFi are included by default. To leave them out, run
 ### Building with the stock camera
 
 Optional. Tecno's camera app next to Aperture. `extract-blobs.py` only takes it with `--camera`,
-which reads 4 GB more:
+which reads 4 GB more. It needs `java`; `baksmali` and `smali` come from the source tree if they
+are not installed:
 
     ./extract-blobs.py --images ~/lk7_dump --slot b --camera
 
@@ -382,11 +383,20 @@ and slow motion. Built into the image it is not tested yet.
   phone. Without it photos are 2 MP and night mode crashes.
 - It also takes `libpanorama.so` and `libwideselfie.so` from tr_product. Panorama crashes
   without them; with them it works with the back and front camera.
+- `patch_camera.py` changes two things in the app while `extract-blobs.py` runs. Both were tested
+  with the app installed as a normal app:
+  - The gallery button uses Android's standard request, so you can choose Glimpse or another
+    gallery. Before, only Google Photos opened.
+  - It completes the first camera session in a way Android 17 accepts. Before, the preview could
+    freeze when switching to video after a fresh start.
+- The build signs the app with the platform key, because patching breaks Tecno's signature. With
+  another key it may not use MediaTek's background service for photos.
 - `camera/overlay/LK7Camera` turns off what does not work here, and the usage reports to Tecno:
   - portrait, vlog, AIGC, AI art, makeup and the document scanner: they need libraries that are
     not included (573 MB for all modes)
   - Aqua mode: it is left by holding the power button, which only Tecno's system passes on to
     the app
+  - AI Auto Zoom: its results open in Tecno's own gallery
   - effects, filters, frames and background blur in video: they did not work, and the phone
     rebooted once while trying them. The cause is not known.
 - `camera/configs` lets the app change secure settings and work across users, as on stock. It
@@ -394,10 +404,9 @@ and slow motion. Built into the image it is not tested yet.
 - The beauty options in video (the smiley icon) run in Tecno's camera driver, and most of them
   visibly work. They did not cause a reboot when tried again with the video effects off.
 - Not tested: time lapse, and each makeup style in video.
-- The `camera` patch is for a freeze when switching to video after a fresh start of the app.
-  Android 17 refuses the way the app completes its first camera session
-  (`finalizeOutputConfigurations`), and the app then keeps the photo session for video. Not
-  tested in a build yet. Without the patch, switching to another mode unfreezes it.
+- The `camera` source patch fixes the same freeze in Android itself
+  (`finalizeOutputConfigurations`), for an app that is not patched. It can go once the patched
+  app is proven in a build.
 - The app has internet access. Its usage reports are off, but it was not checked for other
   traffic.
 

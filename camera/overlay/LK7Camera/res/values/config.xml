@@ -19,6 +19,9 @@
     <bool name="aigc_mode_support">false</bool>
     <bool name="make_up_mode_support">false</bool>
 
+    <!-- "AI Auto Zoom". Its results open in Tecno's own gallery -->
+    <bool name="ai_frame_support">false</bool>
+
     <!-- Document scanner. Needs libraries that are not included, other apps do this better -->
     <bool name="ai_doc_mode_support">false</bool>
     <bool name="document_guide_support">false</bool>
