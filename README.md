@@ -25,7 +25,7 @@ Is your phone on another stock version, or did Tecno release a new one? See
 With the stock kernel, vendor and recovery. The volume keys and the camera button were tested on
 a real install, the rest in a DSU with the same system side.
 
-Rows that mention my forks only apply to a build [with my changes](#building-with-my-changes).
+Rows that mention matlineage only apply to [matlineage builds](#building-matlineage).
 
 | Feature | State | What it needed |
 |---|---|---|
@@ -42,9 +42,9 @@ Rows that mention my forks only apply to a build [with my changes](#building-wit
 | Camera button | works | key layout and overlay, see [Camera button](#camera-button) |
 | Bluetooth headsets | music and calls work | the profile switches from stock `/system` in `product.prop`; Android leaves them off by default |
 | Wi-Fi and hotspot | work | |
-| Hotspot switched on before the first unlock after a restart | works | Android started it with a random name and password, because the settings can't be read yet; the tile in my `frameworks/base` fork now waits for the unlock |
-| Notification counters on the status bar icons | work | source changes in my `frameworks/base` and Settings forks, switch in Settings > Mat extras, on by default |
-| Auto-rotate upside down (Mat extras, quick settings tile) | works | source changes in my `frameworks/base`, Settings and Launcher3 forks; home and lock screen too; fingerprint setup and the apps chosen in Mat extras (by default only Tecno's camera app) stay upright, and so does recents when opened from them |
+| Hotspot switched on before the first unlock after a restart | works | Android started it with a random name and password, because the settings can't be read yet; the tile in matlineage's `frameworks/base` now waits for the unlock |
+| Notification counters on the status bar icons | work | source changes in matlineage's `frameworks/base` and Settings, switch in Settings > Mat extras, on by default |
+| Auto-rotate upside down (Mat extras, quick settings tile) | works | source changes in matlineage's `frameworks/base`, Settings and Launcher3; home and lock screen too; fingerprint setup and the apps chosen in Mat extras (by default only Tecno's camera app) stay upright, and so does recents when opened from them |
 | IR blaster | works | nothing, any remote app that supports a built-in IR blaster |
 | LED matrix | works | the app in `matrix/`, see [LED matrix](#led-matrix) |
 | GPS | works | uses GPS, Galileo and BeiDou; first position in about 9 seconds |
@@ -83,8 +83,8 @@ Things that follow from that:
        mkdir -p .repo/local_manifests
        curl -fo .repo/local_manifests/lk7.xml https://raw.githubusercontent.com/matlineage/android_device_tecno_LK7/lineage-24.0/local_manifests/lk7.xml
 
-   That is plain LineageOS, which is what most people want. To add my own changes to
-   LineageOS, see [Building with my changes](#building-with-my-changes) before you go on. Then:
+   That is plain LineageOS, which is what most people want. To build matlineage instead, see
+   [Building matlineage](#building-matlineage) before you go on. Then:
 
        repo sync
 
@@ -132,23 +132,21 @@ VoLTE and VoWiFi are included by default. To leave them out, run
 `export LK7_WITH_IMS=false` before `breakfast`. The `ims` patches are not needed then, and
 `extract-blobs.py --no-ims` works without `erofs-utils`.
 
-### Building with my changes
+### Building matlineage
 
-Optional, and a matter of taste. The phone does not need it. My forks of `frameworks/base`,
-Settings, Launcher3, the clock, the keyboard and some other projects change how LineageOS looks and
-works: notification counters on the status bar icons, auto-rotate upside down, a font picker, a
-spectrum in the status bar, seconds on the lock screen, no dynamic lock screen clock, other defaults
-and the settings page "Mat extras". They can change at any time.
+Optional. matlineage is a custom ROM based on LineageOS, like crDroid or Infinity X, with a bunch
+of tweaks that you may or may not like. The phone does not need it. See
+[matlineage/manifest](https://github.com/matlineage/manifest) for what it is and what it changes.
 
-Add the manifest before `repo sync` in step 1:
+Add its manifest before `repo sync` in step 1:
 
     curl -fo .repo/local_manifests/matlineage.xml https://raw.githubusercontent.com/matlineage/manifest/main/manifests/matlineage.xml
 
 It gets the projects over SSH, which needs a GitHub account with an SSH key. Without one, change
 `ssh://git@github.com/matlineage` in that file to `https://github.com/matlineage`.
 
-The source patches of step 2 are needed either way. The installed ROM I test with has these changes;
-plain LineageOS with the current device tree has not been tested lately.
+The source patches of step 2 are needed either way. The phone this tree is tested on runs
+matlineage; plain LineageOS with the current device tree has not been tested lately.
 
 ### Building with the stock camera
 
