@@ -36,8 +36,7 @@ while, which does no harm.
 
 ## What you need
 
-- An unlocked bootloader. Tecno decides whether a phone may be unlocked, and unlocking wipes it. How
-  to do that is not described here.
+- An unlocked bootloader, see [below](#unlocking-the-bootloader). Count on about two weeks of waiting.
 - A computer with `adb`, `fastboot` and `python3`, and a good cable. The commands are for a Linux or
   macOS terminal.
 - At least 20 GB of free space on the computer for the backup, and a second place to keep a copy.
@@ -45,11 +44,33 @@ while, which does no harm.
   someone you trust. If there are checksums, compare them.
 - At least 60% battery.
 
+## Unlocking the bootloader
+
+**This erases everything on the phone.** Save your photos, chats and two-factor codes first.
+
+This is how it went on the tested phone. Tecno may handle it differently for other accounts,
+regions or versions.
+
+1. Open the developer options: tap the build number in the settings seven times.
+2. Switch on "OEM unlocking" there, and sign in with a Tecno account when it asks for one.
+3. Wait. It took roughly two weeks before the phone could be unlocked.
+4. Try again. Once it is allowed, switch on USB debugging and run:
+
+       adb reboot bootloader
+       fastboot flashing unlock
+
+5. The phone asks for confirmation. Press Volume Up or Volume Down within 5 seconds to unlock;
+   without a button press it does nothing.
+6. Check it, then restart. The phone starts its setup again, with everything erased:
+
+       fastboot getvar unlocked                     # must say yes
+       fastboot reboot
+
 ## 1. Prepare stock
 
 1. Install all stock updates you want. This is the last chance. Then restart, and use the phone
    for a while so that the update can finish in the background.
-2. Save your photos, chats and two-factor codes somewhere else.
+2. Save anything new on the phone since unlocking somewhere else.
 3. Remove your Google account from the phone, so that it does not ask for it if you go back.
 4. Switch on USB debugging.
 5. Write down what the phone says:
