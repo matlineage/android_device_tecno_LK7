@@ -26,8 +26,8 @@ a real install, the rest in a DSU with the same system side.
 |---|---|---|
 | Mobile data (LTE, 5G) | works | |
 | Cameras | all three work | `vendor.camera.tran.nums=1`, or the ultrawide stays hidden |
-| 2x crop zoom in Aperture | works in good light as an installed update, not built in yet | source patch and overlay, see [Aperture at 2x](#aperture-at-2x) |
-| Stock camera app | optional; photos, 2x, night, Pro, panorama, video, dual video and slow motion worked as a normally installed app, not built in yet | Tecno's settings file, see [Stock camera](#stock-camera) |
+| 2x crop zoom in Aperture | built in; worked in good light when installed as an update | source patch and overlay, see [Aperture at 2x](#aperture-at-2x) |
+| Stock camera app | optional; photos, 2x, night, Pro, panorama, video, dual video and slow motion worked as a normally installed app; now built in | Tecno's settings file, see [Stock camera](#stock-camera) |
 | Fingerprint unlock | works, screen on only | source patch, see [Fingerprint](#fingerprint) |
 | Fingerprint icon and lock screen | works | icon size and text position in `overlay/LK7SystemUI`; a patch hides the circle until a fingerprint is set up |
 | VoLTE calls and SMS | work in both directions | MediaTek's IMS apps and source patches, see [VoLTE](#volte-and-vowifi) |
@@ -395,8 +395,8 @@ apps got 1600x1200 photos, and Ultra HDR photos, which Aperture takes, crashed t
 
 Tested with Aperture and the overlay installed on a running phone, in good light: at 2x the sensor
 goes to its crop mode and photos are 12 MP Ultra HDR. 1x, ultrawide, front camera and video still
-work. By eye, the 2x photos are about as good as those from Tecno's app. Built into the image it is
-not tested yet.
+work. By eye, the 2x photos are about as good as those from Tecno's app. It is now
+part of the image; these tests were not repeated there.
 
 ### Stock camera
 
@@ -407,7 +407,7 @@ sometimes switched only after 2 to 4 seconds.
 
 Tested with the app installed as a normal app, together with Tecno's settings file: photos with
 the back and front camera, 2x, night, Pro, Ultra HD, Sky Shop, panorama, 1080p video, dual video
-and slow motion. Built into the image it is not tested yet.
+and slow motion. It is now part of the image; these tests were not repeated there.
 
 - `extract-blobs.py --camera` takes the app from the stock system_ext and
   `TranCamera_Overlay_LK7_OP_ui5.apk` from tr_product. That file has the settings for this
