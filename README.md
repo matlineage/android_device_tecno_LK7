@@ -25,6 +25,8 @@ Is your phone on another stock version, or did Tecno release a new one? See
 With the stock kernel, vendor and recovery. The volume keys and the camera button were tested on
 a real install, the rest in a DSU with the same system side.
 
+Rows that mention my forks only apply to a build [with my changes](#building-with-my-changes).
+
 | Feature | State | What it needed |
 |---|---|---|
 | Mobile data (LTE, 5G) | works | |
@@ -75,10 +77,15 @@ Things that follow from that:
 
 ## Build
 
-1. Sync LineageOS 24.0 with `local_manifests/lk7.xml` in `.repo/local_manifests/`
-   (put your GitHub user in it first).
+1. Start with LineageOS 24.0 and add this device tree:
 
        repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs
+       mkdir -p .repo/local_manifests
+       curl -fo .repo/local_manifests/lk7.xml https://raw.githubusercontent.com/matlineage/android_device_tecno_LK7/lineage-24.0/local_manifests/lk7.xml
+
+   That is plain LineageOS, which is what most people want. To add my own changes to
+   LineageOS, see [Building with my changes](#building-with-my-changes) before you go on. Then:
+
        repo sync
 
 2. **Apply the source patches, and do it again after every `repo sync`.**
@@ -124,6 +131,24 @@ Things that follow from that:
 VoLTE and VoWiFi are included by default. To leave them out, run
 `export LK7_WITH_IMS=false` before `breakfast`. The `ims` patches are not needed then, and
 `extract-blobs.py --no-ims` works without `erofs-utils`.
+
+### Building with my changes
+
+Optional, and a matter of taste. The phone does not need it. My forks of `frameworks/base`,
+Settings, Launcher3, the clock, the keyboard and some other projects change how LineageOS looks and
+works: notification counters on the status bar icons, auto-rotate upside down, a font picker, a
+spectrum in the status bar, seconds on the lock screen, no dynamic lock screen clock, other defaults
+and the settings page "Mat extras". They can change at any time.
+
+Add the manifest before `repo sync` in step 1:
+
+    curl -fo .repo/local_manifests/matlineage.xml https://raw.githubusercontent.com/matlineage/manifest/main/manifests/matlineage.xml
+
+It gets the projects over SSH, which needs a GitHub account with an SSH key. Without one, change
+`ssh://git@github.com/matlineage` in that file to `https://github.com/matlineage`.
+
+The source patches of step 2 are needed either way. The installed ROM I test with has these changes;
+plain LineageOS with the current device tree has not been tested lately.
 
 ### Building with the stock camera
 
