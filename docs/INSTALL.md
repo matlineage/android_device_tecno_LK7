@@ -48,13 +48,14 @@ while, which does no harm.
 
 **This erases everything on the phone.** Save your photos, chats and two-factor codes first.
 
-This is how it went on the tested phone. Tecno may handle it differently for other accounts,
+This is how it went on the tested phone, written down from memory afterwards. Tecno may handle it differently for other accounts,
 regions or versions.
 
 1. Open the developer options: tap the build number in the settings seven times.
-2. Switch on "OEM unlocking" there, and sign in with a Tecno account when it asks for one.
-3. Wait. It took roughly two weeks before the phone could be unlocked.
-4. Try again. Once it is allowed, switch on USB debugging and run:
+2. Try to switch on "OEM unlocking" there. At first the phone does not allow it, and asks you to add
+   a Tecno account instead. Add one.
+3. Wait. It took roughly two weeks.
+4. Try to switch on "OEM unlocking" again. Once that works, switch on USB debugging and run:
 
        adb reboot bootloader
        fastboot flashing unlock
