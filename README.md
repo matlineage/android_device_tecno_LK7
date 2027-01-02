@@ -25,8 +25,6 @@ Is your phone on another stock version, or did Tecno release a new one? See
 With the stock kernel, vendor and recovery. The volume keys and the camera button were tested on
 a real install, the rest in a DSU with the same system side.
 
-Rows that mention matlineage only apply to [matlineage builds](#building-matlineage).
-
 | Feature | State | What it needed |
 |---|---|---|
 | Mobile data (LTE, 5G) | works | |
@@ -42,9 +40,6 @@ Rows that mention matlineage only apply to [matlineage builds](#building-matline
 | Camera button | works | key layout and overlay, see [Camera button](#camera-button) |
 | Bluetooth headsets | music and calls work | the profile switches from stock `/system` in `product.prop`; Android leaves them off by default |
 | Wi-Fi and hotspot | work | |
-| Hotspot switched on before the first unlock after a restart | works | Android started it with a random name and password, because the settings can't be read yet; the tile in matlineage's `frameworks/base` now waits for the unlock |
-| Notification counters on the status bar icons | work | source changes in matlineage's `frameworks/base` and Settings, switch in Settings > Mat extras, on by default |
-| Auto-rotate upside down (Mat extras, quick settings tile) | works | source changes in matlineage's `frameworks/base`, Settings and Launcher3; home and lock screen too; fingerprint setup and the apps chosen in Mat extras (by default only Tecno's camera app) stay upright, and so does recents when opened from them |
 | IR blaster | works | nothing, any remote app that supports a built-in IR blaster |
 | LED matrix | works | the app in `matrix/`, see [LED matrix](#led-matrix) |
 | GPS | works | uses GPS, Galileo and BeiDou; first position in about 9 seconds |
@@ -134,8 +129,7 @@ VoLTE and VoWiFi are included by default. To leave them out, run
 
 ### Building matlineage
 
-Optional. matlineage is a custom ROM based on LineageOS, like crDroid or Infinity X, with a bunch
-of tweaks that you may or may not like. The phone does not need it. See
+Optional. matlineage is my personal fork of LineageOS with a bunch of extra features. This device definition should work for plain LineageOS just as well. See
 [matlineage/manifest](https://github.com/matlineage/manifest) for what it is and what it changes.
 
 Add its manifest before `repo sync` in step 1:
