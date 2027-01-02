@@ -39,6 +39,7 @@ a real install, the rest in a DSU with the same system side.
 | Wi-Fi and hotspot | work | |
 | Hotspot switched on before the first unlock after a restart | fixed, not tested yet | Android started it with a random name and password, because the settings can't be read yet; the tile in my `frameworks/base` fork now waits for the unlock |
 | Notification counters on the status bar icons | work | source changes in my `frameworks/base` and Settings forks, switch in Settings > Mat extras, on by default |
+| Auto-rotate upside down (Mat extras, quick settings tile) | added, not tested yet | |
 | IR blaster | works | nothing, any remote app that supports a built-in IR blaster |
 | LED matrix | works | the app in `matrix/`, see [LED matrix](#led-matrix) |
 | GPS | works | uses GPS, Galileo and BeiDou; first position in about 9 seconds |
