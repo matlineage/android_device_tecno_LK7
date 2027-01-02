@@ -115,7 +115,8 @@ SELinux: only system_server and shell may call the HAL in the stock policy.
 On by default, "Music" in Settings turns it off. `Spectrum.java` listens while an app plays
 with `USAGE_MEDIA`, through an audio policy that copies the sound (`ROUTE_FLAG_LOOP_BACK_RENDER`).
 The sound is still played as usual, and nothing is recorded while no music plays. Apps that
-forbid capturing their sound stay dark.
+forbid capturing their sound stay dark. The copy is made before the volume is applied, so the
+spectrum also moves when the volume is 0 or Android has muted the app.
 
 `SpectrumBars.java` turns 2048 samples at a time into 15 bars from 50 Hz to 15 kHz, 60 times
 per second. Like the foreground of the spectrum in the status bar, they show the sound of

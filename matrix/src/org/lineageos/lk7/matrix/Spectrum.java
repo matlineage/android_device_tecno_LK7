@@ -86,7 +86,8 @@ final class Spectrum {
 
     private static boolean isMediaPlaying(List<AudioPlaybackConfiguration> configs) {
         for (AudioPlaybackConfiguration config : configs) {
-            if (config.isActive()
+            // Not isActive(), that is false when the volume is 0
+            if (config.getPlayerState() == AudioPlaybackConfiguration.PLAYER_STATE_STARTED
                     && config.getAudioAttributes().getUsage() == AudioAttributes.USAGE_MEDIA) {
                 return true;
             }
