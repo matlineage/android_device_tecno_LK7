@@ -13,6 +13,9 @@ slot b, and the phone starts and restarts normally. Kernel, boot images, recover
 firmware are still stock. The boot images and recovery from this tree have never been tried.
 See [What works](#what-works).
 
+Is your phone on another stock version, or did Tecno release a new one? See
+[docs/STOCK_VERSIONS.md](docs/STOCK_VERSIONS.md).
+
 > **This tree needs patches in other projects.** They are not part of LineageOS, and
 > `repo sync` does not apply them. Without them the build finishes normally, but
 > fingerprint does not work. See step 2 of [Build](#build).
