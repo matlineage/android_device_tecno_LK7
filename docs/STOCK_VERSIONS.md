@@ -57,26 +57,17 @@ For one update this was checked. The vendor and odm images of 16.3.0.160 (Octobe
 
 ## Installing on a newer version
 
-Read [Flash](../README.md#flash) first. What is different:
+Follow [INSTALL.md](INSTALL.md), which works with either slot. Three things matter more than usual:
 
-1. Install all stock updates before unlocking or changing anything. Once Lineage is
-   installed, don't install stock updates any more: they write to the other slot.
-2. Write down the version and the active slot while stock still runs:
+1. Install all stock updates first. Once Lineage is installed, don't install stock updates any more:
+   they write to the other slot.
+2. Use the slot that stock runs on. Every stock update switches to the other slot, so it may be a.
+   Installing there was never tested, but the other slot has the older version.
+3. Use the backup of your own phone for `vbmeta` and for going back to stock. The images from the
+   165SP09 dump belong to another version.
 
-       adb shell getprop ro.tran.bootimage.version
-       adb shell getprop ro.vendor.build.security_patch
-       adb shell getprop ro.boot.slot_suffix
-
-3. **The active slot may be a.** Every stock update switches to the other slot. The install steps
-   are written for a phone that runs on slot b. On slot a, every `a` and `b` in them has to be
-   swapped. That was never tested. Don't switch to slot b to follow the steps as they are: that
-   slot has the older version.
-4. Make a backup of all partitions of this phone. Use its own `vbmeta` for the step that turns
-   verification off, and its own images to go back to stock. The ones from the 165SP09 dump
-   belong to another version.
-5. Afterwards check everything in the table above, and calls first.
-
-If something does not work, please report the version from step 2 with it.
+Afterwards check everything in the table above, and calls first. If something does not work, please
+report the output of `adb shell getprop ro.tran.bootimage.version` with it.
 
 ## Moving the tree to a newer version
 
