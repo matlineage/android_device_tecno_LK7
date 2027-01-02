@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<overlay>
+    <!-- The name of the app, to tell it apart from Aperture. A value that is written here
+         replaces the text in all languages. -->
+    <item target="string/camera_label" value="Tecno Camera" />
+</overlay>

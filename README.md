@@ -409,6 +409,8 @@ Tested with the app installed as a normal app, together with Tecno's settings fi
 the back and front camera, 2x, night, Pro, Ultra HD, Sky Shop, panorama, 1080p video, dual video
 and slow motion. It is now part of the image; these tests were not repeated there.
 
+- The app is called "Tecno Camera", so that it is not confused with Aperture. Tecno calls it
+  "Camera"; the overlay `LK7CameraName` changes the name in all languages.
 - `extract-blobs.py --camera` takes the app from the stock system_ext and
   `TranCamera_Overlay_LK7_OP_ui5.apk` from tr_product. That file has the settings for this
   phone. Without it photos are 2 MP and night mode crashes.

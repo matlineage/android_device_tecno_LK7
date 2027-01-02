@@ -8,6 +8,7 @@
 
 PRODUCT_PACKAGES += \
     LK7Camera \
+    LK7CameraName \
     privapp-permissions-lk7-camera.xml
 
 $(call inherit-product, vendor/tecno/LK7/camera/camera-vendor.mk)
